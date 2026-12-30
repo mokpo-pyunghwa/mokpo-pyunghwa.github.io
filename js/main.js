@@ -544,10 +544,11 @@
             </button>
           </div>
           <h3 class="home-sermon-title">${escapeHtml(sermon.title)}</h3>
-          <p class="home-sermon-meta">${escapeHtml(sermon.date || '')} · ${escapeHtml(sermon.scripture || '')}</p>
+          <p class="home-sermon-meta">${escapeHtml(sermon.date || '')} · ${escapeHtml(sermon.scripture || '')} · ${escapeHtml(sermon.preacher || '김현성 담임목사')}</p>
+          ${sermon.excerpt ? `<p class="home-sermon-excerpt">${escapeHtml(sermon.excerpt)}</p>` : ''}
           <div class="btn-row">
-            <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">유튜브에서 보기 ↗</a>
-            <a href="#meditation" data-view-link="meditation" class="btn btn-soft btn-sm">평매묵 5분 묵상 보기</a>
+            <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">유튜브에서 설교 듣기 ↗</a>
+            <a href="#meditation" data-view-link="meditation" class="btn btn-soft">평매묵 5분 묵상 보기</a>
           </div>
         `;
         const homePlayBtn = homeSermonCardEl.querySelector('.sermon-thumb-btn');

@@ -150,8 +150,8 @@ button {
 
 .home-summary-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 24px;
+  grid-template-columns: 1.25fr 0.85fr;
+  gap: 26px;
   align-items: start;
 }
 
@@ -167,6 +167,14 @@ button {
   background: var(--bg-white);
   border: 1px solid var(--border-soft);
   box-shadow: var(--shadow-sm);
+}
+
+.summary-panel-sermon {
+  padding: 32px 30px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF7 100%);
+  border: 1.5px solid var(--gold-border);
+  border-top: 5px solid var(--navy);
+  box-shadow: var(--shadow-lg);
 }
 
 .summary-panel-head {
@@ -186,19 +194,40 @@ button {
   color: var(--navy-dark);
 }
 
+.summary-title-lg {
+  font-size: 1.52rem;
+}
+
+.summary-panel-sermon .play-circle {
+  width: 72px;
+  height: 72px;
+  font-size: 1.5rem;
+  background: #F4C542;
+  color: #0F2338;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
 .home-sermon-title {
-  margin: 14px 0 6px;
+  margin: 18px 0 8px;
   font-family: var(--font-serif);
-  font-size: 1.3rem;
+  font-size: clamp(1.42rem, 2.4vw, 1.78rem);
   color: var(--navy-dark);
-  line-height: 1.38;
+  line-height: 1.35;
 }
 
 .home-sermon-meta {
-  margin: 0 0 14px;
-  font-size: 0.9rem;
+  margin: 0 0 12px;
+  font-size: 0.96rem;
   color: var(--gold);
   font-weight: 700;
+}
+
+.home-sermon-excerpt {
+  margin: 0 0 20px;
+  font-size: 0.95rem;
+  color: var(--text-body);
+  line-height: 1.72;
+  white-space: pre-line;
 }
 
 .home-news-list {
@@ -485,6 +514,22 @@ button {
 
 .btn-white:hover {
   background: #FFFFFF;
+}
+
+.btn-hero-sermon {
+  background: #F4C542;
+  color: #0F2338;
+  font-size: 1.08rem;
+  font-weight: 800;
+  min-height: 58px;
+  padding: 15px 38px;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.32), 0 0 0 3px rgba(244, 197, 66, 0.28);
+}
+
+.btn-hero-sermon:hover {
+  background: #FCD34D;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.38), 0 0 0 4px rgba(244, 197, 66, 0.42);
 }
 
 .btn-soft {
