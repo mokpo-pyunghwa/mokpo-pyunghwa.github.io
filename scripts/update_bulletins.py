@@ -454,8 +454,8 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
         else '<div class="motto-fallback">2027년 표어 : 성령충만! 은혜충만!</div>'
     )
 
-    # 설교 메모 줄 11개
-    memo_lines = "".join('<div class="memo-line"></div>' for _ in range(11))
+    # 설교 메모 줄 13개
+    memo_lines = "".join('<div class="memo-line"></div>' for _ in range(13))
 
     return f"""<!DOCTYPE html>
 <html lang="ko">
@@ -487,8 +487,16 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
   .col {{
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     height: 100%;
     position: relative;
+  }}
+  .col-body {{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-grow: 1;
+    gap: 6px;
   }}
   .col:not(:last-child)::after {{
     content: "";
@@ -528,68 +536,78 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
   .story-card {{
     border: 1px solid #CBD5E1;
     border-radius: 3px;
-    padding: 8px 10px;
-    margin-bottom: 8px;
+    padding: 10px 12px;
+    margin-bottom: 0;
     background: #FFFFFF;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }}
   .story-card-navy {{ border-top: 2.5px solid #1B2A4A; }}
   .story-card-gold {{ border-top: 2.5px solid #C6922B; }}
   .story-card-title {{
-    font-size: 9.8pt;
+    font-size: 10.2pt;
     font-weight: 700;
     color: #1B2A4A;
-    padding-bottom: 4px;
-    margin-bottom: 6px;
+    padding-bottom: 5px;
+    margin-bottom: 7px;
     border-bottom: 1px solid #E2E8F0;
   }}
-  .story-card p {{ margin-bottom: 4px; font-size: 8.4pt; }}
-  .indent-sub {{ display: inline-block; padding-left: 8px; color: #475569; font-size: 8pt; }}
+  .story-card p {{ margin-bottom: 5.5px; font-size: 8.8pt; line-height: 1.52; }}
+  .indent-sub {{ display: inline-block; padding-left: 8px; color: #475569; font-size: 8.3pt; }}
   .alert-red {{
-    margin-top: 6px;
-    padding: 5px 8px;
+    margin-top: 7px;
+    padding: 6px 9px;
     border-left: 3px solid #B91C1C;
     background: #FEF2F2;
     color: #991B1B;
     font-weight: 700;
-    font-size: 8.1pt;
+    font-size: 8.4pt;
   }}
   .dawn-grid {{
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 3px 10px;
-    margin-top: 5px;
-    padding: 6px 8px;
+    gap: 4px 10px;
+    margin-top: 6px;
+    padding: 7px 9px;
     background: #F8FAFC;
     border-radius: 3px;
-    font-size: 8.2pt;
+    font-size: 8.5pt;
   }}
   .pastor-note-box {{
-    margin-top: auto;
+    margin-top: 0;
     border: 1px solid #E5D5B5;
     border-top: 2.5px solid #C6922B;
     background: #FCF9F2;
-    padding: 8px 9px;
+    padding: 10px 10px;
     display: flex;
-    gap: 8px;
+    gap: 9px;
     align-items: center;
   }}
-  .pastor-note-text {{ flex: 1; font-size: 8.1pt; line-height: 1.5; }}
-  .pastor-note-text p {{ margin-bottom: 4px; }}
+  .pastor-note-text {{ flex: 1; font-size: 8.5pt; line-height: 1.56; }}
+  .pastor-note-text p {{ margin-bottom: 5px; }}
   .pastor-pic {{
-    width: 68px;
+    width: 72px;
     text-align: center;
     flex-shrink: 0;
   }}
   .pastor-pic img {{
-    width: 64px;
-    height: 78px;
+    width: 68px;
+    height: 82px;
     object-fit: cover;
     border: 1px solid #E2E8F0;
     background: #FFFFFF;
     margin: 0 auto 3px;
   }}
-  .pastor-pic span {{ font-size: 7.4pt; font-weight: 700; color: #1B2A4A; display: block; }}
-  .column-body p {{ font-size: 8.1pt; line-height: 1.52; margin-bottom: 4.5px; color: #334155; }}
+  .pastor-pic span {{ font-size: 7.6pt; font-weight: 700; color: #1B2A4A; display: block; white-space: nowrap; }}
+  .column-body {{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    flex-grow: 1;
+  }}
+  .column-body p {{ font-size: 8.6pt; line-height: 1.58; margin-bottom: 5px; color: #334155; }}
   .pastor-sign-inline {{
     margin-top: 6px;
     padding-top: 6px;
@@ -604,9 +622,9 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
 
   /* 공통 테이블 (1월 3일 PDF의 깔끔한 수평선 스타일) */
   table {{ width: 100%; border-collapse: collapse; }}
-  .t-clean {{ border-top: 1.5px solid #1B2A4A; border-bottom: 1.5px solid #1B2A4A; font-size: 7.8pt; }}
+  .t-clean {{ border-top: 1.5px solid #1B2A4A; border-bottom: 1.5px solid #1B2A4A; font-size: 8pt; }}
   .t-clean th, .t-clean td {{
-    padding: 3px 5px;
+    padding: 3.8px 5.5px;
     border-bottom: 1px solid #E2E8F0;
     vertical-align: middle;
   }}
@@ -617,27 +635,28 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     text-align: center;
     white-space: nowrap;
   }}
-  .t-offering th {{ width: 56px; border-right: 1px solid #E2E8F0; font-size: 7.6pt; }}
-  .t-offering td {{ font-size: 7.5pt; line-height: 1.38; color: #1E293B; }}
+  .t-offering {{ flex-grow: 1; }}
+  .t-offering th {{ width: 58px; border-right: 1px solid #E2E8F0; font-size: 7.8pt; }}
+  .t-offering td {{ font-size: 7.7pt; line-height: 1.42; color: #1E293B; }}
 
   /* 주중/수요 기도회 2열 카드 */
   .pray-2col {{
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    margin: 7px 0;
+    margin: 2px 0;
   }}
   .pray-box {{
     border: 1px solid #CBD5E1;
     border-top: 2px solid #1B2A4A;
     background: #F8FAFC;
-    padding: 6px 8px;
-    font-size: 7.7pt;
+    padding: 8px 9px;
+    font-size: 7.9pt;
     text-align: center;
   }}
   .pray-box.gold {{ border-top-color: #C6922B; background: #FCF9F2; }}
-  .pray-box h4 {{ font-size: 8.3pt; color: #1B2A4A; margin-bottom: 3px; }}
-  .pray-box .left {{ text-align: left; margin-top: 3px; color: #334155; }}
+  .pray-box h4 {{ font-size: 8.6pt; color: #1B2A4A; margin-bottom: 4px; }}
+  .pray-box .left {{ text-align: left; margin-top: 4px; color: #334155; }}
 
   /* 3단: 표지 및 예배 순서 */
   .cover-logo {{
@@ -735,54 +754,60 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
 
   /* PAGE 2 */
   .motto-banner {{
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     border-radius: 4px;
     overflow: hidden;
     border: 1px solid #E2E8F0;
   }}
-  .motto-banner img {{ width: 100%; height: 64px; object-fit: cover; display: block; }}
+  .motto-banner img {{ width: 100%; height: 78px; object-fit: cover; display: block; }}
   .motto-fallback {{
     background: #1B2A4A; color: #FDE68A; text-align: center; padding: 12px;
     font-weight: 700; font-size: 11pt; border-radius: 4px; margin-bottom: 8px;
   }}
-  .news-item {{ margin-bottom: 7px; }}
-  .news-head {{ display: flex; align-items: center; gap: 5px; font-size: 8.6pt; color: #1B2A4A; margin-bottom: 1.5px; }}
+  .news-wrap {{
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    padding: 2px 0;
+  }}
+  .news-item {{ margin-bottom: 0; }}
+  .news-head {{ display: flex; align-items: center; gap: 6px; font-size: 9pt; color: #1B2A4A; margin-bottom: 2px; }}
   .circ-num {{
-    display: inline-flex; width: 14px; height: 14px; border-radius: 50%;
-    background: #1B2A4A; color: #FFFFFF; font-size: 7.4pt; font-weight: 700;
+    display: inline-flex; width: 15px; height: 15px; border-radius: 50%;
+    background: #1B2A4A; color: #FFFFFF; font-size: 7.6pt; font-weight: 700;
     align-items: center; justify-content: center; flex-shrink: 0;
   }}
-  .news-body {{ padding-left: 19px; font-size: 8pt; color: #334155; line-height: 1.44; }}
+  .news-body {{ padding-left: 21px; font-size: 8.4pt; color: #334155; line-height: 1.48; }}
   .birthday-bar {{
-    margin-top: auto;
-    margin-bottom: 7px;
-    padding: 6px 9px;
+    margin: 4px 0 6px;
+    padding: 7px 10px;
     border: 1px solid #E5D5B5;
     border-left: 3.5px solid #C6922B;
     background: #FCF9F2;
-    font-size: 8.2pt;
+    font-size: 8.5pt;
     color: #1B2A4A;
   }}
-  .cal-note {{ font-size: 7pt; color: #64748B; margin-bottom: 2px; }}
-  .cal-table {{ border-bottom: 1.5px solid #1B2A4A; font-size: 7.6pt; }}
-  .cal-table th {{ background: #1B2A4A; color: #FFFFFF; padding: 4px; text-align: center; font-size: 8.2pt; }}
-  .cal-table td {{ padding: 5px 7px; vertical-align: top; line-height: 1.45; border-right: 1px solid #E2E8F0; }}
+  .cal-note {{ font-size: 7.2pt; color: #64748B; margin-bottom: 3px; }}
+  .cal-table {{ border-bottom: 1.5px solid #1B2A4A; font-size: 7.9pt; }}
+  .cal-table th {{ background: #1B2A4A; color: #FFFFFF; padding: 4.5px; text-align: center; font-size: 8.4pt; }}
+  .cal-table td {{ padding: 6px 8px; vertical-align: top; line-height: 1.52; border-right: 1px solid #E2E8F0; }}
   .cal-table td:last-child {{ border-right: none; }}
 
   /* PAGE 2 - 2단 말씀 메모 */
   .memo-header {{
     text-align: center;
-    font-size: 10pt;
+    font-size: 10.2pt;
     font-weight: 700;
     color: #1B2A4A;
-    padding: 6px 4px;
+    padding: 7px 4px;
     background: #FCF9F2;
     border-top: 1px solid #E5D5B5;
     border-bottom: 1.5px solid #C6922B;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }}
-  .memo-lines {{ flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 10px; }}
-  .memo-line {{ border-bottom: 1px dashed #CBD5E1; height: 18px; }}
+  .memo-lines {{ flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 8px; }}
+  .memo-line {{ border-bottom: 1px dashed #CBD5E1; flex-grow: 1; }}
   .clean-groups {{
     padding: 6px 8px;
     background: #F8FAFC;
@@ -832,45 +857,52 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     <!-- 1단: 목포평화교회 이야기 -->
     <div class="col">
       <div class="top-bar"><h2>목포평화교회 이야기</h2><span>기쁨 · 나눔 · 회복</span></div>
-      {build_story_column_html(b, assets["pastor"])}
+      <div class="col-body">
+        {build_story_column_html(b, assets["pastor"])}
+      </div>
     </div>
 
     <!-- 2단: 주일 헌금 · 교회 안내 -->
     <div class="col">
       <div class="top-bar"><h2>주일 헌금 · 교회 안내</h2><span>OFFERING &amp; INFO</span></div>
+      <div class="col-body">
+        <table class="t-clean t-offering">
+          {offering_rows}
+        </table>
 
-      <table class="t-clean t-offering">
-        {offering_rows}
-      </table>
-
-      <div class="sec-head">예배 및 기도회 안내</div>
-      <table class="t-clean">
-        <tr><th>주 일 예 배</th><td>오전 11시</td><th>유 초 등 부</th><td>주일 오전 11시</td></tr>
-        <tr><th>주일찬양예배</th><td>오후 2시20분</td><th>중·고·청년부</th><td>주일 오전 11시</td></tr>
-        <tr><th>수요기도회</th><td>오후 7시30분</td><th>특별새벽기도회</th><td>연중 2회</td></tr>
-        <tr><th>주중기도회</th><td colspan="3">월–금 새벽 6:00–밤 10:00 (교회본당 &amp; 가정)</td></tr>
-      </table>
-
-      <div class="pray-2col">
-        <div class="pray-box">
-          <h4>주중 기도회</h4>
-          <div>월–금 새벽 6:00–밤 10:00<br/>본당 / 가정</div>
-          <div style="margin-top:4px; color:#64748B; font-size:7.3pt;">편한 시간에 나오셔서<br/>기도하시길 바랍니다.</div>
+        <div>
+          <div class="sec-head" style="margin-top:2px;">예배 및 기도회 안내</div>
+          <table class="t-clean">
+            <tr><th>주 일 예 배</th><td>오전 11시</td><th>유 초 등 부</th><td>주일 오전 11시</td></tr>
+            <tr><th>주일찬양예배</th><td>오후 2시20분</td><th>중·고·청년부</th><td>주일 오전 11시</td></tr>
+            <tr><th>수요기도회</th><td>오후 7시30분</td><th>특별새벽기도회</th><td>연중 2회</td></tr>
+            <tr><th>주중기도회</th><td colspan="3">월–금 새벽 6:00–밤 10:00 (교회본당 &amp; 가정)</td></tr>
+          </table>
         </div>
-        <div class="pray-box gold">
-          <h4>수요 기도합주회</h4>
-          <div>저녁 7:30 · 본당</div>
-          <div class="left">기도 : {e(b['wedPrayer'])}<br/>말씀 : {e(b['wedWord'])}</div>
+
+        <div class="pray-2col">
+          <div class="pray-box">
+            <h4>주중 기도회</h4>
+            <div>월–금 새벽 6:00–밤 10:00<br/>본당 / 가정</div>
+            <div style="margin-top:4px; color:#64748B; font-size:7.4pt;">편한 시간에 나오셔서<br/>기도하시길 바랍니다.</div>
+          </div>
+          <div class="pray-box gold">
+            <h4>수요 기도합주회</h4>
+            <div>저녁 7:30 · 본당</div>
+            <div class="left">기도 : {e(b['wedPrayer'])}<br/>말씀 : {e(b['wedWord'])}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-head gold" style="margin-top:0;">섬기는 사람들</div>
+          <table class="t-clean">
+            <tr><th>담임목사</th><td><strong>김현성</strong></td><th>명예장로</th><td>장명회</td></tr>
+            <tr><th>원로목사</th><td>김신배</td><th>지 휘</th><td>나재철</td></tr>
+            <tr><th>시무장로</th><td>나재철 문태인</td><th>반 주</th><td>조은아</td></tr>
+            <tr><th>원로장로</th><td colspan="3">염주섭</td></tr>
+          </table>
         </div>
       </div>
-
-      <div class="sec-head gold" style="margin-top:auto;">섬기는 사람들</div>
-      <table class="t-clean">
-        <tr><th>담임목사</th><td><strong>김현성</strong></td><th>명예장로</th><td>장명회</td></tr>
-        <tr><th>원로목사</th><td>김신배</td><th>지 휘</th><td>나재철</td></tr>
-        <tr><th>시무장로</th><td>나재철 문태인</td><th>반 주</th><td>조은아</td></tr>
-        <tr><th>원로장로</th><td colspan="3">염주섭</td></tr>
-      </table>
     </div>
 
     <!-- 3단: 표지 및 예배 순서 -->
@@ -932,30 +964,32 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     <div class="col">
       <div class="top-bar"><h2>목포평화교회 소식</h2><span>CHURCH NEWS</span></div>
       {banner_html}
-      <div style="flex-grow:1;">{news_html}</div>
+      <div class="news-wrap">{news_html}</div>
       {birthday_html}
-      <div class="cal-note">* 상황에 따라 일정이 변경될 수 있음을 공지합니다.</div>
-      <table class="cal-table">
-        <tr><th>12월</th><th>1월</th></tr>
-        <tr>
-          <td>
-            6. 성찬식<br/>
-            13. 선교부 헌신예배, 당회<br/>
-            20. 월례회, 기관보고 마감<br/>
-            20. 예산편성 모임 1차<br/>
-            25. 성탄절 예배<br/>
-            27. 예산편성 2차, 재정 감사<br/>
-            31. 송구영신예배
-          </td>
-          <td>
-            3. 성경 일독 시상<br/>
-            3. 사무총회(예정)<br/>
-            4–8. 신년특별새벽기도회<br/>
-            11–15. 목회설교 기획주간<br/>
-            31. 셀예배
-          </td>
-        </tr>
-      </table>
+      <div>
+        <div class="cal-note">* 상황에 따라 일정이 변경될 수 있음을 공지합니다.</div>
+        <table class="cal-table">
+          <tr><th>12월</th><th>1월</th></tr>
+          <tr>
+            <td>
+              6. 성찬식<br/>
+              13. 선교부 헌신예배, 당회<br/>
+              20. 월례회, 기관보고 마감<br/>
+              20. 예산편성 모임 1차<br/>
+              25. 성탄절 예배<br/>
+              27. 예산편성 2차, 재정 감사<br/>
+              31. 송구영신예배
+            </td>
+            <td>
+              3. 성경 일독 시상<br/>
+              3. 사무총회(예정)<br/>
+              4–8. 신년특별새벽기도회<br/>
+              11–15. 목회설교 기획주간<br/>
+              31. 셀예배
+            </td>
+          </tr>
+        </table>
+      </div>
     </div>
 
     <!-- 2단: 주일 말씀 메모 -->
