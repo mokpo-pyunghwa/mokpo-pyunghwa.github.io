@@ -145,7 +145,12 @@
   const modalBodyEl = document.getElementById('modal-body');
   const modalCloseBtn = document.getElementById('modal-close-btn');
   const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+  const installAppBtn = document.getElementById('install-app-btn');
+  const installModalEl = document.getElementById('install-modal');
+  const installModalClose = document.getElementById('install-modal-close');
+  const installModalOk = document.getElementById('install-modal-ok');
   const toastEl = document.getElementById('toast');
+  let deferredInstallPrompt = null;
 
   function escapeHtml(str) {
     return String(str || '')
@@ -462,6 +467,64 @@
     }
   }
 
+  // PWA 서비스 워커 등록 및 앱 설치 버튼 처리
+  function initPwaInstall() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone && installAppBtn) {
+      installAppBtn.hidden = true;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installAppBtn) installAppBtn.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installAppBtn) installAppBtn.hidden = true;
+      showToast('목포평화교회 앱이 바탕화면에 설치되었습니다!');
+    });
+
+    function openInstallModal() {
+      if (!installModalEl) return;
+      installModalEl.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeInstallModal() {
+      if (!installModalEl) return;
+      installModalEl.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    if (installAppBtn) {
+      installAppBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            deferredInstallPrompt = null;
+          }
+        } else {
+          openInstallModal();
+        }
+      });
+    }
+
+    if (installModalClose) installModalClose.addEventListener('click', closeInstallModal);
+    if (installModalOk) installModalOk.addEventListener('click', closeInstallModal);
+    if (installModalEl) {
+      installModalEl.addEventListener('click', (e) => {
+        if (e.target === installModalEl) closeInstallModal();
+      });
+    }
+  }
+
   async function init() {
     initHeaderScroll();
     initMobileMenu();
@@ -470,6 +533,7 @@
     initNewsModal();
     initNewsFilters();
     initAddressCopy();
+    initPwaInstall();
 
     const [newsData, bulletinData, videoData] = await Promise.all([
       loadJson('data/news.json', FALLBACK_NEWS),

@@ -1,0 +1,26 @@
+{
+  "name": "기독교대한성결교회 목포평화교회",
+  "short_name": "목포평화교회",
+  "description": "기쁨·나눔·회복이 있는 목포평화교회 공식 모바일 웹앱 (주보·평매묵·교회소식·예배안내)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#16324F",
+  "lang": "ko-KR",
+  "icons": [
+    {
+      "src": "images/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "images/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

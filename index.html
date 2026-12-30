@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>목포평화교회 | 기독교대한성결교회</title>
   <meta name="description" content="기쁨·나눔·회복이 있는 기독교대한성결교회 목포평화교회 공식 홈페이지입니다. 2027년 표어: 성령충만! 은혜충만!" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="theme-color" content="#16324F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="목포평화교회" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="images/church-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,6 +38,10 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="install-app-btn" id="install-app-btn" title="스마트폰 바탕화면에 목포평화교회 앱 설치">
+          <span aria-hidden="true">📱</span>
+          <span>앱 설치</span>
+        </button>
         <button type="button" class="font-toggle-btn" id="font-size-toggle" aria-pressed="false" title="글자 크기 키우기">
           <span class="font-icon" aria-hidden="true">가+</span>
           <span class="font-label">큰글씨</span>
@@ -519,6 +528,36 @@
       <div class="modal-body" id="modal-body"></div>
       <div class="modal-footer">
         <button type="button" class="btn btn-primary" id="modal-confirm-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 앱 설치 안내 모달 (아이폰·카카오톡·안드로이드) -->
+  <div class="modal-backdrop" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-meta">
+          <span class="tag tag-gold">모바일 앱 설치 안내</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="install-modal-close" aria-label="닫기">✕</button>
+      </div>
+      <h3 class="modal-title" id="install-modal-title">스마트폰 바탕화면에 목포평화교회 앱 넣기</h3>
+      <div class="install-guide-list">
+        <div class="install-guide-box">
+          <strong>💬 카카오톡에서 열으셨다면?</strong>
+          <p>오른쪽 아래 <b>⋮ (또는 ⋯)</b> 버튼 → <b>「다른 브라우저로 열기」</b>(크롬 또는 사파리)를 먼저 눌러주세요.</p>
+        </div>
+        <div class="install-guide-box">
+          <strong>📱 갤럭시 (안드로이드)</strong>
+          <p>크롬/삼성인터넷 오른쪽 위 <b>⋮</b> 메뉴 → <b>「앱 설치」</b> 또는 <b>「홈 화면에 추가」</b>를 누르면 바탕화면에 교회 로고 앱이 생깁니다.</p>
+        </div>
+        <div class="install-guide-box">
+          <strong>🍎 아이폰 (Safari)</strong>
+          <p>화면 아래 가운데 <b>공유(□↑)</b> 버튼 → <b>「홈 화면에 추가」</b> → 오른쪽 위 <b>「추가」</b>를 누르면 설치됩니다.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="install-modal-ok">확인</button>
       </div>
     </div>
   </div>
