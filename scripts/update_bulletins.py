@@ -376,17 +376,25 @@ def build_story_column_html(b: dict, pastor_uri: str) -> str:
         </div>
         """
 
-    # 일반 목회 칼럼 (제목 + 본문 + 김현성 목사 캐리커처)
+    # 일반 목회 칼럼 (제목 + 본문 + 마지막 문단 옆 큰 캐리커처 배치)
     col_title = lines[0] if lines else "목포평화교회 이야기"
     col_body = lines[1:] if len(lines) > 1 else []
-    body_html = "".join(f"<p>{e(p)}</p>" for p in col_body)
+    if len(col_body) >= 2:
+        main_paras = "".join(f"<p>{e(p)}</p>" for p in col_body[:-1])
+        last_para = f"<p>{e(col_body[-1])}</p>"
+    else:
+        main_paras = ""
+        last_para = "".join(f"<p>{e(p)}</p>" for p in col_body)
     return f"""
     <div class="story-card story-card-navy" style="flex-grow:1; display:flex; flex-direction:column;">
       <div class="story-card-title">{e(col_title)}</div>
-      <div class="column-body" style="flex-grow:1;">{body_html}</div>
-      <div class="pastor-sign-inline">
-        <img src="{pastor_uri}" alt="김현성 목사" />
-        <span>김현성 목사 드림</span>
+      <div class="column-body" style="flex-grow:1;">{main_paras}</div>
+      <div class="pastor-note-box" style="margin-top:6px;">
+        <div class="pastor-note-text">{last_para}</div>
+        <div class="pastor-pic">
+          <img src="{pastor_uri}" alt="김현성 목사" />
+          <span>김현성 목사 드림</span>
+        </div>
       </div>
     </div>
     """
@@ -589,26 +597,26 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
   .pastor-note-text {{ flex: 1; font-size: 8.5pt; line-height: 1.56; }}
   .pastor-note-text p {{ margin-bottom: 5px; }}
   .pastor-pic {{
-    width: 72px;
+    width: 88px;
     text-align: center;
     flex-shrink: 0;
   }}
   .pastor-pic img {{
-    width: 68px;
-    height: 82px;
+    width: 84px;
+    height: 102px;
     object-fit: cover;
     border: 1px solid #E2E8F0;
     background: #FFFFFF;
     margin: 0 auto 3px;
   }}
-  .pastor-pic span {{ font-size: 7.6pt; font-weight: 700; color: #1B2A4A; display: block; white-space: nowrap; }}
+  .pastor-pic span {{ font-size: 7.8pt; font-weight: 700; color: #1B2A4A; display: block; white-space: nowrap; }}
   .column-body {{
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
     flex-grow: 1;
   }}
-  .column-body p {{ font-size: 8.6pt; line-height: 1.58; margin-bottom: 5px; color: #334155; }}
+  .column-body p {{ font-size: 8.4pt; line-height: 1.54; margin-bottom: 4.5px; color: #334155; }}
   .pastor-sign-inline {{
     margin-top: 6px;
     padding-top: 6px;
