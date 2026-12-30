@@ -205,7 +205,7 @@
     });
   }
 
-  const VALID_VIEWS = ['home', 'sermon', 'bulletin', 'news', 'about', 'worship'];
+  const VALID_VIEWS = ['home', 'sermon', 'meditation', 'bulletin', 'news', 'about', 'worship'];
 
   function switchView(viewName, updateHash = true) {
     const target = VALID_VIEWS.includes(viewName) ? viewName : 'home';
@@ -547,7 +547,7 @@
           <p class="home-sermon-meta">${escapeHtml(sermon.date || '')} · ${escapeHtml(sermon.scripture || '')}</p>
           <div class="btn-row">
             <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">유튜브에서 보기 ↗</a>
-            <a href="#sermon" data-view-link="sermon" class="btn btn-soft btn-sm">평매묵 5분 묵상 보기</a>
+            <a href="#meditation" data-view-link="meditation" class="btn btn-soft btn-sm">평매묵 5분 묵상 보기</a>
           </div>
         `;
         const homePlayBtn = homeSermonCardEl.querySelector('.sermon-thumb-btn');

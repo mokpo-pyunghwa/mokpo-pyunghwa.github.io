@@ -31,7 +31,8 @@
       <nav class="main-nav" id="main-nav" aria-label="주요 메뉴">
         <ul class="nav-list">
           <li><a href="#home" class="nav-link is-active" data-view-link="home">홈</a></li>
-          <li><a href="#sermon" class="nav-link" data-view-link="sermon">설교·평매묵</a></li>
+          <li><a href="#sermon" class="nav-link" data-view-link="sermon">주일설교</a></li>
+          <li><a href="#meditation" class="nav-link" data-view-link="meditation">평매묵</a></li>
           <li><a href="#bulletin" class="nav-link" data-view-link="bulletin">주보</a></li>
           <li><a href="#news" class="nav-link" data-view-link="news">교회소식</a></li>
           <li><a href="#about" class="nav-link" data-view-link="about">교회소개</a></li>
@@ -85,17 +86,14 @@
           </div>
 
           <div class="hero-cta-group">
-            <a href="#bulletin" data-view-link="bulletin" class="btn btn-primary btn-lg">
-              <span>이번 주 주보 보기</span>
-            </a>
-            <a href="#sermon" data-view-link="sermon" class="btn btn-white btn-lg">
-              <span>주일설교 · 평매묵 듣기</span>
+            <a href="#sermon" data-view-link="sermon" class="btn btn-primary btn-lg">
+              <span>주일 설교 보기 →</span>
             </a>
           </div>
         </div>
       </section>
 
-      <!-- 원터치 퀵메뉴 4개 -->
+      <!-- 원터치 퀵메뉴 4개 (중복 제거: 주보 · 평매묵 · 교회소개·비전 · 오시는 길) -->
       <section class="quick-bar-section" aria-label="자주 찾는 메뉴">
         <div class="container">
           <div class="quick-grid">
@@ -104,18 +102,18 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
               </span>
               <span class="quick-text">
-                <strong>이번 주 주보</strong>
-                <span>PDF 바로보기 · 저장</span>
+                <strong>주보</strong>
+                <span>이번 주 PDF 바로보기</span>
               </span>
             </a>
 
-            <a href="#sermon" data-view-link="sermon" class="quick-card">
+            <a href="#meditation" data-view-link="meditation" class="quick-card">
               <span class="quick-icon quick-icon-navy" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
               </span>
               <span class="quick-text">
-                <strong>주일설교 · 평매묵</strong>
-                <span>주일말씀 · 5분 묵상</span>
+                <strong>평매묵</strong>
+                <span>매일 5분 말씀 묵상</span>
               </span>
             </a>
 
@@ -134,8 +132,8 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               </span>
               <span class="quick-text">
-                <strong>예배 · 오시는 길</strong>
-                <span>주일 11:00 · 용당로 17</span>
+                <strong>오시는 길</strong>
+                <span>예배 안내 · 용당로 17</span>
               </span>
             </a>
           </div>
@@ -153,7 +151,7 @@
                   <p class="section-kicker">LATEST SERMON</p>
                   <h2 class="summary-title">최신 주일 설교</h2>
                 </div>
-                <a href="#sermon" data-view-link="sermon" class="text-link">설교·평매묵 전체 →</a>
+                <a href="#sermon" data-view-link="sermon" class="text-link">주일설교 전체 →</a>
               </div>
               <div id="home-sermon-card">
                 <p class="loading-text">최신 설교를 불러오는 중입니다...</p>
@@ -194,14 +192,14 @@
     </div>
 
     <!-- ================================================================
-         VIEW 2: 주일설교 · 평매묵 단독 화면
+         VIEW 2: 주일 설교 단독 화면
          ================================================================ -->
     <div class="page-view" id="view-sermon" data-view="sermon" hidden>
       <div class="page-banner">
         <div class="container">
-          <p class="section-kicker">SERMON &amp; DAILY MEDITATION</p>
-          <h1 class="page-banner-title">주일 설교 &amp; 평매묵</h1>
-          <p class="page-banner-desc">주일 강단의 말씀과 매일 5분, 하루를 여는 ‘평매묵(평화매일묵상)’을 나눕니다.</p>
+          <p class="section-kicker">SUNDAY SERMON</p>
+          <h1 class="page-banner-title">주일 설교</h1>
+          <p class="page-banner-desc">기독교대한성결교회 목포평화교회 주일 강단의 생명의 말씀을 나눕니다.</p>
         </div>
       </div>
 
@@ -246,13 +244,29 @@
             </a>
           </div>
 
-          <div class="card-grid card-grid-3" id="recent-sermons-grid" style="margin-bottom: 52px;" aria-live="polite">
+          <div class="card-grid card-grid-3" id="recent-sermons-grid" aria-live="polite">
             <p class="loading-text">주일 설교 목록을 불러오는 중입니다...</p>
           </div>
+        </div>
+      </section>
+    </div>
 
-          <!-- 평매묵 최신 5분 묵상 6편 -->
+    <!-- ================================================================
+         VIEW 2-B: 평매묵 (평화매일묵상) 단독 화면
+         ================================================================ -->
+    <div class="page-view" id="view-meditation" data-view="meditation" hidden>
+      <div class="page-banner">
+        <div class="container">
+          <p class="section-kicker">DAILY MEDITATION</p>
+          <h1 class="page-banner-title">평매묵 (평화매일묵상)</h1>
+          <p class="page-banner-desc">매일 5분, 분주한 하루를 말씀과 기도로 여는 목포평화교회 매일묵상 영상입니다.</p>
+        </div>
+      </div>
+
+      <section class="section section-white">
+        <div class="container">
           <div class="sub-header-row" id="daily-meditation">
-            <h2 class="sub-title">평매묵 (평화매일묵상) 최신 5분 묵상 6편</h2>
+            <h2 class="sub-title">평매묵 최신 5분 묵상 6편</h2>
             <a href="https://www.youtube.com/@%ED%8F%89%EB%A7%A4%EB%AC%B5/videos" target="_blank" rel="noopener noreferrer" class="btn btn-outline-navy btn-sm">
               <span>평매묵 유튜브 채널 ↗</span>
             </a>
@@ -548,7 +562,7 @@
     </div>
   </footer>
 
-  <!-- 스마트폰 하단 고정 앱 탭바 -->
+  <!-- 스마트폰 하단 고정 앱 탭바 (주일설교 · 평매묵 분리) -->
   <nav class="mobile-bottom-nav" aria-label="모바일 빠른 이동">
     <a href="#home" class="bottom-nav-item is-active" data-view-link="home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -556,7 +570,11 @@
     </a>
     <a href="#sermon" class="bottom-nav-item" data-view-link="sermon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      <span>설교·평매묵</span>
+      <span>주일설교</span>
+    </a>
+    <a href="#meditation" class="bottom-nav-item" data-view-link="meditation">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>평매묵</span>
     </a>
     <a href="#bulletin" class="bottom-nav-item" data-view-link="bulletin">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
