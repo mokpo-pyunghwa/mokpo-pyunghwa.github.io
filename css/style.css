@@ -1422,20 +1422,12 @@ button {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.footer-logo-badge {
-  display: inline-flex;
-  align-items: center;
-  background: #FFFFFF;
-  padding: 6px 12px;
-  border-radius: 10px;
-  margin-bottom: 12px;
-}
-
-.footer-logo-badge img {
-  height: 36px;
+.footer-logo-img {
+  height: 40px;
   width: auto;
   object-fit: contain;
   display: block;
+  margin-bottom: 12px;
 }
 
 .footer-denom {
