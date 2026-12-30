@@ -13,6 +13,7 @@ import html
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -1073,9 +1074,22 @@ def html_to_pdf(browser_path: str, html_str: str, pdf_path: Path) -> None:
             os.remove(temp_html)
 
 
-def collect_latest_hwpx(today: datetime.date) -> list[tuple[str, Path]]:
-    by_date: dict[str, Path] = {}
-    for p in SOURCE_DIR.rglob("*.hwpx"):
+def collect_latest_bulletins(today: datetime.date) -> list[dict]:
+    """
+    D:\\00 평화교회\\03 주보 에서 오늘 날짜 이하(<= today)의 최신 주보 최대 3개를 수집한다.
+    - 같은 날짜에 사용자가 직접 만든 PDF 파일('연습' 제외)이 있으면 그 PDF를 그대로 우선 사용한다.
+    - PDF가 없고 HWPX만 있는 경우(예: 2026년 주보) HWPX를 1월 3일 포맷 PDF로 변환한다.
+    """
+    by_date: dict[str, dict] = {}
+
+    for p in SOURCE_DIR.rglob("*"):
+        if not p.is_file():
+            continue
+        ext = p.suffix.lower()
+        if ext not in (".pdf", ".hwpx"):
+            continue
+        if ext == ".pdf" and "연습" in p.name:
+            continue
         m = DATE_RE.search(p.name)
         if not m:
             continue
@@ -1086,9 +1100,14 @@ def collect_latest_hwpx(today: datetime.date) -> list[tuple[str, Path]]:
             continue
         if dt > today:
             continue
-        if date_str not in by_date or p.stat().st_mtime > by_date[date_str].stat().st_mtime:
-            by_date[date_str] = p
-    return sorted(by_date.items(), key=lambda x: x[0], reverse=True)[:MAX_BULLETINS]
+
+        slot = by_date.setdefault(date_str, {"date": date_str, "pdf": None, "hwpx": None})
+        key = "pdf" if ext == ".pdf" else "hwpx"
+        if slot[key] is None or p.stat().st_mtime > slot[key].stat().st_mtime:
+            slot[key] = p
+
+    sorted_items = sorted(by_date.values(), key=lambda x: x["date"], reverse=True)
+    return sorted_items[:MAX_BULLETINS]
 
 
 def classify_news_category(title: str, body: str) -> str:
@@ -1141,9 +1160,9 @@ def build_news_from_latest_bulletin(latest: dict) -> list[dict]:
 def main() -> None:
     today = datetime.date.today()
     browser = find_browser()
-    targets = collect_latest_hwpx(today)
+    targets = collect_latest_bulletins(today)
     if not targets:
-        print("변환할 주보(.hwpx) 파일을 찾지 못했습니다.")
+        print("반영할 주보(.pdf / .hwpx) 파일을 찾지 못했습니다.")
         return
 
     assets = {
@@ -1157,15 +1176,46 @@ def main() -> None:
     valid_pdf_names = set()
     latest_parsed = None
 
-    for idx, (date_str, hwpx_path) in enumerate(targets):
-        parsed = parse_bulletin(hwpx_path, date_str)
+    for idx, item in enumerate(targets):
+        date_str = item["date"]
+        src_pdf: Path | None = item["pdf"]
+        src_hwpx: Path | None = item["hwpx"]
+        pdf_path = BULLETINS_DIR / f"{date_str}.pdf"
+        BULLETINS_DIR.mkdir(parents=True, exist_ok=True)
+
+        if src_hwpx is not None:
+            parsed = parse_bulletin(src_hwpx, date_str)
+        else:
+            dt = datetime.date.fromisoformat(date_str)
+            vol_m = re.search(r"통권\s*(\d+)\s*권\s*제\s*(\d+)\s*호", src_pdf.name if src_pdf else "")
+            volume = f"통권 {vol_m.group(1)}권 제{vol_m.group(2)}호" if vol_m else f"통권 {dt.year - 1977}권"
+            parsed = {
+                "id": f"bulletin-{date_str}",
+                "date": date_str,
+                "displayDate": f"{dt.year}년 {dt.month}월 {dt.day}일",
+                "volume": volume,
+                "title": "주일예배 주보",
+                "sermonTitle": "주일예배 말씀",
+                "scripture": "주보 참조",
+                "preacher": "김현성 담임목사",
+                "newsItems": [],
+                "birthday": "",
+                "pdfUrl": f"bulletins/{date_str}.pdf",
+            }
+
         if idx == 0:
             latest_parsed = parsed
-        pdf_path = BULLETINS_DIR / f"{date_str}.pdf"
-        html_str = render_bulletin_html(parsed, assets)
-        html_to_pdf(browser, html_str, pdf_path)
-        valid_pdf_names.add(pdf_path.name)
 
+        # 1월 3일 주보부터 사용자가 직접 만든 PDF가 폴더에 있으면 그대로 복사
+        if src_pdf is not None:
+            shutil.copy2(src_pdf, pdf_path)
+            mode = "원본 PDF 직접 사용"
+        else:
+            html_str = render_bulletin_html(parsed, assets)
+            html_to_pdf(browser, html_str, pdf_path)
+            mode = "HWPX → 1월3일 포맷 PDF 변환"
+
+        valid_pdf_names.add(pdf_path.name)
         json_entries.append({
             "id": parsed["id"],
             "date": parsed["date"],
@@ -1178,7 +1228,7 @@ def main() -> None:
             "pdfUrl": parsed["pdfUrl"],
             "isLatest": idx == 0,
         })
-        print(f"[완료] {date_str} ({parsed['volume']}) - {parsed['sermonTitle']} -> {pdf_path.name}")
+        print(f"[완료] {date_str} ({parsed['volume']}) [{mode}] -> {pdf_path.name}")
 
     for old_pdf in BULLETINS_DIR.glob("*.pdf"):
         if old_pdf.name not in valid_pdf_names:
