@@ -1,0 +1,487 @@
+/* ==========================================================================
+   목포평화교회 공식 홈페이지 스크립트
+   - data/news.json 및 data/bulletin.json 동적 로딩
+   - 교회 소식 카테고리 필터 & 상세 모달
+   - 큰 글씨 모드 토글, 모바일 메뉴, 하단 탭바 활성 표시, 주소 복사
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const FALLBACK_NEWS = [
+    {
+      id: 'news-2027-01-01',
+      category: '기도회',
+      title: '2027년 신년 특별새벽기도회 안내',
+      date: '2027-01-04',
+      period: '2027년 1월 4일(월) ~ 8일(금) 새벽 5:30',
+      location: '목포평화교회 본당',
+      summary: '2027년 새해를 말씀과 기도로 여는 신년 특별새벽기도회가 1월 4일(월)부터 8일(금)까지 진행됩니다.',
+      content: '사랑하는 목포평화교회 성도 여러분, 2027년 새해를 말씀과 기도로 시작하는 신년 특별새벽기도회에 여러분을 초대합니다.\n\n■ 주제: 성령충만! 은혜충만!\n■ 일시: 2027년 1월 4일(월) ~ 1월 8일(금), 매일 새벽 5시 30분\n■ 장소: 목포평화교회 본당\n■ 말씀: 김현성 담임목사\n\n한 해의 첫 시간을 주님께 올려드리며, 가정과 교회, 그리고 다음 세대를 위해 함께 기도하는 은혜의 자리에 온 성도님들의 많은 참여를 바랍니다.'
+    },
+    {
+      id: 'news-2027-01-02',
+      category: '공지',
+      title: '2027년 사무총회 공고',
+      date: '2027-01-03',
+      period: '2027년 1월 3일(주일) 오후 2:30',
+      location: '목포평화교회 본당',
+      summary: '2027년 정기 사무총회가 1월 3일 주일 오후 2시 30분 본당에서 열립니다. 세례교인 성도님들의 참석을 바랍니다.',
+      content: '기독교대한성결교회 목포평화교회 2027년 정기 사무총회를 아래와 같이 공고합니다.\n\n■ 일시: 2027년 1월 3일(주일) 오후 2시 30분\n■ 장소: 목포평화교회 본당\n■ 대상: 본 교회 세례교인(입교인)\n■ 주요 안건:\n  1. 2026년 각 부서 사역 보고\n  2. 2027년 교회 주요 사역 계획 및 비전 나눔\n  3. 기타 교회 발전을 위한 안건'
+    },
+    {
+      id: 'news-2027-01-03',
+      category: '행사',
+      title: '신년예배 및 성경일독 시상 안내',
+      date: '2027-01-03',
+      period: '2027년 1월 3일(주일) 오전 11:00 주일예배 중',
+      location: '목포평화교회 본당',
+      summary: '2027년 신년감사예배와 함께 지난 한 해 말씀을 완독하신 성도님들을 위한 성경일독 시상이 진행됩니다.',
+      content: '2027년 첫 주일을 맞아 신년감사예배 및 성경일독 시상식을 진행합니다.\n\n■ 일시: 2027년 1월 3일(주일) 오전 11시 주일예배 중\n■ 장소: 목포평화교회 본당\n■ 내용:\n  - 2027년 표어 \'성령충만! 은혜충만!\' 선포 및 신년 말씀\n  - 2026년 성경일독 완독 성도 시상 및 격려\n  - 2027년 성경통독표 배부'
+    }
+  ];
+
+  const FALLBACK_BULLETINS = [
+    {
+      id: 'bulletin-2027-01-03',
+      date: '2027-01-03',
+      displayDate: '2027년 1월 3일',
+      volume: '통권 50권 제1호',
+      title: '2027년 신년감사예배 주보',
+      sermonTitle: '하나님은 왜 5M 앞만 비추실까?',
+      scripture: '요한복음 1:5, 9 / 시편 119:105',
+      preacher: '김현성 담임목사',
+      pdfUrl: 'bulletins/2027-01-03.pdf',
+      isLatest: true
+    },
+    {
+      id: 'bulletin-2026-12-27',
+      date: '2026-12-27',
+      displayDate: '2026년 12월 27일',
+      volume: '통권 49권 제52호',
+      title: '2026년 송년주일예배 주보',
+      sermonTitle: '에벤에셀, 여기까지 도우신 하나님',
+      scripture: '사무엘상 7:12',
+      preacher: '김현성 담임목사',
+      pdfUrl: 'bulletins/2026-12-27.pdf',
+      isLatest: false
+    },
+    {
+      id: 'bulletin-2026-12-20',
+      date: '2026-12-20',
+      displayDate: '2026년 12월 20일',
+      volume: '통권 49권 제51호',
+      title: '성탄감사주일예배 주보',
+      sermonTitle: '가장 낮은 곳에 임하신 평화의 왕',
+      scripture: '누가복음 2:10~14',
+      preacher: '김현성 담임목사',
+      pdfUrl: 'bulletins/2026-12-20.pdf',
+      isLatest: false
+    }
+  ];
+
+  const FALLBACK_VIDEOS = {
+    channelUrl: 'https://www.youtube.com/@%ED%8F%89%EB%A7%A4%EB%AC%B5',
+    featuredSermon: {
+      videoId: 'DaNt-KkZVqc',
+      badge: '최신 주일 설교',
+      date: '2027년 1월 3일 신년주일예배',
+      title: '하나님은 왜 5M 앞만 비추실까?',
+      scripture: '요한복음 1:5, 9 / 시편 119:105',
+      preacher: '김현성 담임목사',
+      excerpt: '“주의 말씀은 내 발에 등이요 내 길에 빛이니이다.”\n먼 미래 전체가 보이지 않아 두려울 때에도, 하나님은 오늘 우리가 한 걸음 내딛기에 충분한 빛을 말씀으로 비추어 주십니다. 새해의 첫걸음을 주님의 빛에 의지해 걸어가는 은혜를 나눕니다.'
+    },
+    meditations: [
+      {
+        videoId: '89PzNbvmgpM',
+        date: '2026-12-17',
+        label: '이사야 22장 · 5분 묵상',
+        title: '잠깐 잊으려고 켠 스마트폰, 끄고 나면 왜 더 공허할까요?',
+        summary: '세상의 위로로 채워지지 않는 마음의 공허함을 돌아보며, 오직 하나님께 시선을 돌릴 때 찾아오는 참된 안식을 묵상합니다.'
+      },
+      {
+        videoId: 'RqeYcDf2NkI',
+        date: '2026-12-16',
+        label: '사사기 16:1~3 · 5분 묵상',
+        title: '죄를 짓고도 아무 일 없을 때가 가장 위험합니다',
+        summary: '영적 무감각에 빠지지 않고 매일의 말씀 앞에서 깨어 회개하며 주님과 동행하는 경건의 삶을 되새깁니다.'
+      },
+      {
+        videoId: '-7E9FvWbaDk',
+        date: '2026-12-15',
+        label: '이사야 21장 · 5분 묵상',
+        title: '끝이 보이지 않는 터널을 지날 때, 진짜 필요한 한 가지',
+        summary: '막막하고 어두운 시기를 지나고 있을 때, 파수꾼처럼 기도의 자리를 지키며 하나님의 때를 기다리는 믿음을 나눕니다.'
+      }
+    ]
+  };
+
+  let allNews = [];
+  let activeCategory = '전체';
+
+  const headerEl = document.getElementById('site-header');
+  const mainNavEl = document.getElementById('main-nav');
+  const menuToggleBtn = document.getElementById('menu-toggle');
+  const fontSizeToggleBtn = document.getElementById('font-size-toggle');
+  const newsListEl = document.getElementById('news-list');
+  const bulletinListEl = document.getElementById('bulletin-list');
+  const meditationGridEl = document.getElementById('meditation-grid');
+  const sermonPlayerWrapEl = document.getElementById('sermon-player-wrap');
+  const sermonBadgeEl = document.getElementById('sermon-badge');
+  const sermonDateEl = document.getElementById('sermon-date');
+  const sermonTitleEl = document.getElementById('sermon-title');
+  const sermonScriptureEl = document.getElementById('sermon-scripture');
+  const sermonExcerptEl = document.getElementById('sermon-excerpt');
+  const sermonYoutubeLinkEl = document.getElementById('sermon-youtube-link');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const copyAddressBtn = document.getElementById('copy-address-btn');
+  const bottomNavItems = document.querySelectorAll('.bottom-nav-item');
+
+  const modalEl = document.getElementById('news-modal');
+  const modalCategoryEl = document.getElementById('modal-category');
+  const modalDateEl = document.getElementById('modal-date');
+  const modalTitleEl = document.getElementById('modal-title');
+  const modalInfoStripEl = document.getElementById('modal-info-strip');
+  const modalBodyEl = document.getElementById('modal-body');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+  const toastEl = document.getElementById('toast');
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatDate(dateStr) {
+    return dateStr ? dateStr.replace(/-/g, '.') : '';
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.hidden = true;
+    }, 2400);
+  }
+
+  function initHeaderScroll() {
+    window.addEventListener('scroll', () => {
+      headerEl.classList.toggle('scrolled', window.scrollY > 18);
+    }, { passive: true });
+  }
+
+  function initMobileMenu() {
+    if (!menuToggleBtn || !mainNavEl) return;
+
+    menuToggleBtn.addEventListener('click', () => {
+      const isOpen = mainNavEl.classList.toggle('is-open');
+      menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
+      menuToggleBtn.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
+    });
+
+    mainNavEl.querySelectorAll('.nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mainNavEl.classList.remove('is-open');
+        menuToggleBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  function initBottomNavActive() {
+    if (!bottomNavItems.length) return;
+    bottomNavItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        bottomNavItems.forEach((n) => n.classList.remove('is-active'));
+        item.classList.add('is-active');
+      });
+    });
+  }
+
+  function initFontSizeToggle() {
+    if (!fontSizeToggleBtn) return;
+
+    const saved = localStorage.getItem('mph_large_text') === 'true';
+    if (saved) {
+      document.documentElement.classList.add('large-text');
+      fontSizeToggleBtn.setAttribute('aria-pressed', 'true');
+    }
+
+    fontSizeToggleBtn.addEventListener('click', () => {
+      const isLarge = document.documentElement.classList.toggle('large-text');
+      fontSizeToggleBtn.setAttribute('aria-pressed', String(isLarge));
+      localStorage.setItem('mph_large_text', String(isLarge));
+      showToast(isLarge ? '큰 글씨 모드가 켜졌습니다.' : '기본 글씨 크기로 돌아갔습니다.');
+    });
+  }
+
+  async function loadJson(url, fallbackData) {
+    try {
+      const response = await fetch(`${url}?v=${Date.now()}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      console.warn(`[목포평화교회] ${url} 로드 실패, 기본 데이터를 표시합니다.`, error);
+      return fallbackData;
+    }
+  }
+
+  function renderNews() {
+    if (!newsListEl) return;
+
+    const filtered = activeCategory === '전체'
+      ? allNews
+      : allNews.filter((item) => item.category === activeCategory);
+
+    if (!filtered.length) {
+      newsListEl.innerHTML = '<p class="empty-text">해당 분류에 등록된 소식이 없습니다.</p>';
+      return;
+    }
+
+    newsListEl.innerHTML = filtered
+      .map((item) => {
+        const tagClass = `tag-${escapeHtml(item.category)}`;
+        return `
+          <button type="button" class="news-item" data-news-id="${escapeHtml(item.id)}">
+            <div class="news-item-top">
+              <span class="tag ${tagClass}">${escapeHtml(item.category)}</span>
+              <span class="news-date">${escapeHtml(formatDate(item.date))}</span>
+            </div>
+            <h3 class="news-title">${escapeHtml(item.title)}</h3>
+            <p class="news-summary">${escapeHtml(item.summary)}</p>
+            <span class="news-more">자세히 보기 →</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    newsListEl.querySelectorAll('.news-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-news-id');
+        const found = allNews.find((n) => n.id === id);
+        if (found) openNewsModal(found);
+      });
+    });
+  }
+
+  function openNewsModal(item) {
+    if (!modalEl) return;
+
+    modalCategoryEl.textContent = item.category;
+    modalCategoryEl.className = `tag tag-${item.category}`;
+    modalDateEl.textContent = formatDate(item.date);
+    modalTitleEl.textContent = item.title;
+
+    const infoLines = [];
+    if (item.period) infoLines.push(`<div><strong>일시:</strong> ${escapeHtml(item.period)}</div>`);
+    if (item.location) infoLines.push(`<div><strong>장소:</strong> ${escapeHtml(item.location)}</div>`);
+
+    if (infoLines.length > 0) {
+      modalInfoStripEl.innerHTML = infoLines.join('');
+      modalInfoStripEl.style.display = 'flex';
+    } else {
+      modalInfoStripEl.style.display = 'none';
+    }
+
+    modalBodyEl.textContent = item.content || item.summary || '';
+    modalEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+    modalCloseBtn.focus();
+  }
+
+  function closeNewsModal() {
+    if (!modalEl) return;
+    modalEl.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function initNewsModal() {
+    if (!modalEl) return;
+    modalCloseBtn.addEventListener('click', closeNewsModal);
+    modalConfirmBtn.addEventListener('click', closeNewsModal);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeNewsModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modalEl.hidden) closeNewsModal();
+    });
+  }
+
+  function initNewsFilters() {
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.getAttribute('data-category') || '전체';
+        filterBtns.forEach((b) => {
+          const isActive = b === btn;
+          b.classList.toggle('is-active', isActive);
+          b.setAttribute('aria-selected', String(isActive));
+        });
+        renderNews();
+      });
+    });
+  }
+
+  function renderBulletins(bulletins) {
+    if (!bulletinListEl) return;
+
+    if (!bulletins || !bulletins.length) {
+      bulletinListEl.innerHTML = '<p class="empty-text">등록된 주보가 없습니다.</p>';
+      return;
+    }
+
+    bulletinListEl.innerHTML = bulletins
+      .map((item, idx) => {
+        const isLatest = item.isLatest || idx === 0;
+        const downloadName = `목포평화교회_주보_${item.date || 'bulletin'}.pdf`;
+
+        return `
+          <article class="bulletin-card ${isLatest ? 'is-latest' : ''}">
+            <div class="bulletin-top">
+              ${isLatest ? '<span class="tag tag-gold">이번 주 주보</span>' : '<span class="tag tag-soft">지난 주보</span>'}
+              <span class="bulletin-volume">${escapeHtml(item.volume)}</span>
+            </div>
+            <h3 class="bulletin-date">${escapeHtml(item.displayDate || formatDate(item.date))}</h3>
+            <p class="bulletin-sermon">
+              <strong>${escapeHtml(item.sermonTitle)}</strong><br />
+              <span>${escapeHtml(item.scripture)} · ${escapeHtml(item.preacher || '김현성 담임목사')}</span>
+            </p>
+            <div class="bulletin-actions">
+              <a href="${escapeHtml(item.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                주보 바로보기
+              </a>
+              <a href="${escapeHtml(item.pdfUrl)}" download="${escapeHtml(downloadName)}" class="btn btn-soft btn-sm">
+                PDF 저장
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function initAddressCopy() {
+    if (!copyAddressBtn) return;
+    const address = '전남 목포시 용당로 17 (산정동) 58744';
+
+    copyAddressBtn.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(address);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = address;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+        }
+        showToast('교회 주소가 복사되었습니다.');
+      } catch (err) {
+        showToast('주소: ' + address);
+      }
+    });
+  }
+
+  // 유튜브 설교 및 평매묵 렌더링
+  function renderVideos(videoData) {
+    const data = videoData && videoData.featuredSermon ? videoData : FALLBACK_VIDEOS;
+    const sermon = data.featuredSermon;
+
+    if (sermon && sermonPlayerWrapEl) {
+      const videoId = sermon.videoId;
+      const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+      const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+
+      if (sermonBadgeEl) sermonBadgeEl.textContent = sermon.badge || '최신 주일 설교';
+      if (sermonDateEl) sermonDateEl.textContent = sermon.date || '';
+      if (sermonTitleEl) sermonTitleEl.textContent = sermon.title || '';
+      if (sermonScriptureEl) {
+        sermonScriptureEl.textContent = `${sermon.scripture || ''} · ${sermon.preacher || '김현성 담임목사'}`;
+      }
+      if (sermonExcerptEl) sermonExcerptEl.textContent = sermon.excerpt || '';
+      if (sermonYoutubeLinkEl) sermonYoutubeLinkEl.href = watchUrl;
+
+      sermonPlayerWrapEl.innerHTML = `
+        <button type="button" class="sermon-thumb-btn" aria-label="${escapeHtml(sermon.title)} 영상 바로 재생">
+          <img src="${thumbUrl}" alt="${escapeHtml(sermon.title)} 썸네일" loading="lazy" />
+          <div class="sermon-thumb-overlay">
+            <span class="play-circle" aria-hidden="true">▶</span>
+            <span class="thumb-caption">홈페이지에서 바로 재생하기</span>
+          </div>
+        </button>
+      `;
+
+      const playBtn = sermonPlayerWrapEl.querySelector('.sermon-thumb-btn');
+      if (playBtn) {
+        playBtn.addEventListener('click', () => {
+          sermonPlayerWrapEl.innerHTML = `
+            <iframe
+              src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0"
+              title="${escapeHtml(sermon.title)}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          `;
+        });
+      }
+    }
+
+    if (meditationGridEl) {
+      const items = Array.isArray(data.meditations) ? data.meditations : FALLBACK_VIDEOS.meditations;
+      meditationGridEl.innerHTML = items
+        .map((item) => {
+          const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`;
+          const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
+          return `
+            <article class="meditation-card">
+              <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="meditation-thumb-link" aria-label="${escapeHtml(item.title)} 유튜브에서 보기">
+                <img src="${thumbUrl}" alt="${escapeHtml(item.title)} 영상 썸네일" loading="lazy" />
+                <span class="meditation-play-badge" aria-hidden="true">▶</span>
+              </a>
+              <div class="meditation-card-body">
+                <div class="meditation-top">
+                  <span class="tag tag-soft">${escapeHtml(item.label || '5분 묵상')}</span>
+                  <span class="scripture-text">${escapeHtml(formatDate(item.date))}</span>
+                </div>
+                <h4 class="meditation-title">${escapeHtml(item.title)}</h4>
+                <p class="meditation-desc">${escapeHtml(item.summary)}</p>
+                <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="card-link">
+                  이 영상 바로 보기 ↗
+                </a>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+  }
+
+  async function init() {
+    initHeaderScroll();
+    initMobileMenu();
+    initBottomNavActive();
+    initFontSizeToggle();
+    initNewsModal();
+    initNewsFilters();
+    initAddressCopy();
+
+    const [newsData, bulletinData, videoData] = await Promise.all([
+      loadJson('data/news.json', FALLBACK_NEWS),
+      loadJson('data/bulletin.json', FALLBACK_BULLETINS),
+      loadJson('data/videos.json', FALLBACK_VIDEOS)
+    ]);
+
+    allNews = Array.isArray(newsData) ? newsData : FALLBACK_NEWS;
+    renderNews();
+    renderBulletins(Array.isArray(bulletinData) ? bulletinData : FALLBACK_BULLETINS);
+    renderVideos(videoData);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
