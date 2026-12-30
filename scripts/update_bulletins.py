@@ -822,31 +822,32 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
   .mission-box {{
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
-    padding: 6px 9px;
-    font-size: 8pt;
-    line-height: 1.5;
+    padding: 8px 10px;
+    font-size: 8.3pt;
+    line-height: 1.58;
   }}
   .sat {{ color: #1D4ED8 !important; font-weight: 700; }}
   .sun {{ color: #DC2626 !important; font-weight: 700; }}
   .prayer-box {{
     background: #FCF9F2;
     border: 1px solid #E5D5B5;
-    padding: 6px 9px 6px 22px;
-    font-size: 7.7pt;
-    line-height: 1.46;
+    padding: 8px 10px 8px 23px;
+    font-size: 8pt;
+    line-height: 1.55;
     color: #334155;
   }}
-  .prayer-box li {{ margin-bottom: 2.5px; }}
-  .comm-table {{ border-top: 1.5px solid #1B2A4A; border-bottom: 1.5px solid #1B2A4A; font-size: 7.6pt; text-align: center; }}
-  .comm-table th, .comm-table td {{ padding: 3px 3px; border-bottom: 1px solid #E2E8F0; text-align: center; }}
+  .prayer-box li {{ margin-bottom: 4px; }}
+  .prayer-box li:last-child {{ margin-bottom: 0; }}
+  .comm-table {{ border-top: 1.5px solid #1B2A4A; border-bottom: 1.5px solid #1B2A4A; font-size: 7.9pt; text-align: center; }}
+  .comm-table th, .comm-table td {{ padding: 4.5px 3px; border-bottom: 1px solid #E2E8F0; text-align: center; }}
   .comm-table th {{ background: #F4F6F9; color: #1B2A4A; font-weight: 700; }}
   .bottom-bar {{
-    margin-top: auto;
+    margin-top: 0;
     background: #1B2A4A;
     color: #FFFFFF;
     text-align: center;
-    padding: 6px;
-    font-size: 8.5pt;
+    padding: 7.5px;
+    font-size: 8.8pt;
     font-weight: 700;
     border-radius: 3px;
   }}
@@ -1017,36 +1018,45 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     <!-- 3단: 교회 안내 및 예배 위원 -->
     <div class="col">
       <div class="top-bar"><h2>교회 안내 및 예배 위원</h2><span>MINISTRY &amp; PRAYER</span></div>
+      <div class="col-body">
+        <div>
+          <div class="sec-head" style="margin-top:0;">후원하는 선교지 및 교회 (개인 후원 포함)</div>
+          <div class="mission-box">
+            1. 유동교회 (지도, 강은택 목사)<br/>
+            2. 원주민 선교 (호주, 허유신 선교사)<br/>
+            3. 일본 선교
+          </div>
+        </div>
 
-      <div class="sec-head" style="margin-top:0;">후원하는 선교지 및 교회 (개인 후원 포함)</div>
-      <div class="mission-box">
-        1. 유동교회 (지도, 강은택 목사)<br/>
-        2. 원주민 선교 (호주, 허유신 선교사)<br/>
-        3. 일본 선교
+        <div>
+          <div class="sec-head gold" style="margin-top:0;">{e(b['biblePlanTitle'])}</div>
+          <table class="t-clean">{bible_rows}</table>
+        </div>
+
+        <div>
+          <div class="sec-head" style="margin-top:0;">{e(b['prayerTitle'])}</div>
+          <ol class="prayer-box">{prayers_html}</ol>
+        </div>
+
+        <div>
+          <div class="sec-head gold" style="margin-top:0;">{e(comm['month'])} 예배 섬김 위원</div>
+          <table class="comm-table">
+            <thead><tr><th>구 분</th>{w_headers}</tr></thead>
+            <tbody>
+              {comm_rows}
+              <tr>
+                <th>헌금위원</th><td colspan="2">{e(comm['offering_officer'])}</td>
+                <th rowspan="2">청 소</th><td colspan="{max(1, len(weeks)-2)}" rowspan="2">토요일</td>
+              </tr>
+              <tr>
+                <th>안내위원</th><td colspan="2">{e(comm['usher'])}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bottom-bar">작은 일에 충성하는 자에게 큰일을 맡기십니다.</div>
       </div>
-
-      <div class="sec-head gold">{e(b['biblePlanTitle'])}</div>
-      <table class="t-clean">{bible_rows}</table>
-
-      <div class="sec-head">{e(b['prayerTitle'])}</div>
-      <ol class="prayer-box">{prayers_html}</ol>
-
-      <div class="sec-head gold">{e(comm['month'])} 예배 섬김 위원</div>
-      <table class="comm-table">
-        <thead><tr><th>구 분</th>{w_headers}</tr></thead>
-        <tbody>
-          {comm_rows}
-          <tr>
-            <th>헌금위원</th><td colspan="2">{e(comm['offering_officer'])}</td>
-            <th rowspan="2">청 소</th><td colspan="{max(1, len(weeks)-2)}" rowspan="2">토요일</td>
-          </tr>
-          <tr>
-            <th>안내위원</th><td colspan="2">{e(comm['usher'])}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="bottom-bar">작은 일에 충성하는 자에게 큰일을 맡기십니다.</div>
     </div>
   </div>
 </body>
