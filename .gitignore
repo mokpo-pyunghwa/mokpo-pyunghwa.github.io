@@ -1,0 +1,4 @@
+# 로컬 미리보기 전용 파일 (GitHub 제외)
+미리보기_열기.bat
+.DS_Store
+Thumbs.db
