@@ -421,12 +421,12 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     """2027.01.03 연습 PDF와 동일한 2페이지 A4 가로 3단 주보 HTML."""
     e = html.escape
 
-    # 헌금 표 행 (이름이 중간에서 절대 줄바꿈되지 않도록 각 이름을 nowrap 토큰으로 감쌈)
+    # 헌금 표 행 (1월 3일 주보처럼 이름 간격은 촘촘하게, 이름 중간 줄바꿈만 방지)
     offering_rows = ""
     for label, names in b["offerings"]:
         tokens = [tok for tok in re.split(r"\s+", names.strip()) if tok]
         if tokens:
-            names_html = " ".join(f'<span class="person-name">{e(tok)}</span>' for tok in tokens)
+            names_html = "".join(f'<span class="person-name">{e(tok)}</span>' for tok in tokens)
         else:
             names_html = ""
         offering_rows += f"<tr><th>{label}</th><td>{names_html}</td></tr>"
@@ -679,19 +679,21 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     text-align: center;
     white-space: nowrap;
   }}
-  .t-offering {{ flex-grow: 1; }}
-  .t-offering th {{ width: 56px; border-right: 1px solid #E2E8F0; font-size: 7.6pt; }}
+  .t-offering {{ flex-grow: 0; }}
+  .t-offering th {{ width: 56px; border-right: 1px solid #E2E8F0; font-size: 7.6pt; padding: 3.2px 4px; }}
   .t-offering td {{
-    font-size: 7.5pt;
-    line-height: 1.38;
+    font-size: 7.6pt;
+    line-height: 1.4;
     color: #1E293B;
     word-break: keep-all;
+    padding: 3.2px 6px;
   }}
   .person-name {{
     display: inline-block;
     white-space: nowrap;
-    margin-right: 3.5px;
+    margin-right: 4px;
   }}
+  .person-name:last-child {{ margin-right: 0; }}
 
   /* 주중/수요 기도회 2열 카드 */
   .pray-2col {{
