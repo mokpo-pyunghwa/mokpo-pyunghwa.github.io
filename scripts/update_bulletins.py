@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """
 목포평화교회 주보 자동 변환 및 홈페이지 반영 스크립트
+- 2027.01.03 연습 PDF 주보 포맷(2페이지 A4 가로 3단)과 동일한 레이아웃으로 변환
 - 원본 폴더: D:\\00 평화교회\\03 주보 (하위 폴더 포함 .hwpx 파일 자동 탐색)
-- 오늘 날짜 이하(<= today)의 최신 주보 최대 3개를 선별
-- 헌금 명단 및 온라인 헌금 안내는 개인정보 보호를 위해 자동 제외
-- 2페이지 A4 가로 3단 주보 PDF 생성 (Microsoft Edge Headless 사용)
-- data/bulletin.json 자동 업데이트
+- 오늘 날짜 이하(<= today)의 최신 주보 최대 3개를 선별하여 PDF 생성
+- data/bulletin.json 및 data/news.json 자동 업데이트
 """
 
+import base64
 import datetime
 import html
 import json
@@ -24,6 +24,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 SOURCE_DIR = Path(r"D:\00 평화교회\03 주보")
 SITE_DIR = Path(r"d:\목포평화교회 홈페이지")
+ASSETS_DIR = SITE_DIR / "scripts" / "assets"
 BULLETINS_DIR = SITE_DIR / "bulletins"
 DATA_FILE = SITE_DIR / "data" / "bulletin.json"
 NEWS_FILE = SITE_DIR / "data" / "news.json"
@@ -45,38 +46,32 @@ def find_browser() -> str:
     raise RuntimeError("PDF 변환용 Edge 또는 Chrome 브라우저를 찾을 수 없습니다.")
 
 
-def extract_hwpx_lines(hwpx_path: Path) -> list[str]:
-    """HWPX 파일에서 텍스트를 추출하되 주일 헌금 명단 구간은 완전히 제외한다."""
+def img_to_data_uri(path: Path) -> str:
+    if not path.exists():
+        return ""
+    ext = path.suffix.lower().lstrip(".")
+    mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+    b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
+def extract_all_lines(hwpx_path: Path) -> list[str]:
     with zipfile.ZipFile(hwpx_path, "r") as z:
         xml_bytes = z.read("Contents/section0.xml")
     root = ET.fromstring(xml_bytes)
-
-    raw_lines = []
+    lines = []
     for elem in root.iter():
         if elem.tag.endswith("}t") and elem.text:
             t = elem.text.strip()
             if t:
-                raw_lines.append(t)
-
-    filtered = []
-    skip_offering = False
-    for t in raw_lines:
-        if "주일 헌금" in t or t in ("십 일 조", "십일조"):
-            skip_offering = True
-            continue
-        if "예배 및 기도회 안내" in t:
-            skip_offering = False
-        if not skip_offering:
-            filtered.append(t)
-    return filtered
+                lines.append(t)
+    return lines
 
 
 def parse_bulletin(hwpx_path: Path, date_str: str) -> dict:
-    """HWPX 텍스트 라인에서 주보 항목을 구조화한다."""
-    lines = extract_hwpx_lines(hwpx_path)
+    lines = extract_all_lines(hwpx_path)
     full_text = "\n".join(lines)
 
-    # 날짜 포맷
     dt = datetime.date.fromisoformat(date_str)
     display_date = f"{dt.year}년 {dt.month}월 {dt.day}일"
 
@@ -89,127 +84,188 @@ def parse_bulletin(hwpx_path: Path, date_str: str) -> dict:
         issue = num_match.group(1) if num_match else "1"
         volume = f"통권 {dt.year - 1977}권 제{int(issue)}호"
 
-    # 교독문 / 찬송 / 기도 / 성경봉독 / 설교 제목
-    def find_after(keyword: str, default: str = "") -> str:
-        for i, line in enumerate(lines):
-            if keyword in line:
-                cleaned = line.replace(keyword, "").strip(" :")
-                if cleaned:
-                    return cleaned
-                if i + 1 < len(lines):
-                    return lines[i + 1].strip()
-        return default
+    # 1) 주일 헌금 명단 파싱 (주일 헌금 ~ 예배 및 기도회 안내)
+    offering_labels = [
+        "십 일 조", "십일조", "감사헌금", "일천번제", "생일감사",
+        "차량헌금", "선교헌금", "건축헌금", "목적헌금", "성탄감사", "추수감사", "신년감사", "절기헌금"
+    ]
+    offerings = []
+    off_start = next((i for i, l in enumerate(lines) if "주일 헌금" in l), None)
+    off_end = next((i for i, l in enumerate(lines) if "예배 및 기도회 안내" in l), None)
+    if off_start is not None and off_end is not None and off_end > off_start:
+        seg = lines[off_start + 1 : off_end]
+        i = 0
+        while i < len(seg):
+            cur = seg[i]
+            matched_label = next((lb for lb in offering_labels if cur.startswith(lb)), None)
+            if matched_label:
+                label = cur
+                i += 1
+                # 목적헌금 다음 줄이 (프로젝터) 같은 부제인 경우 합치기
+                if i < len(seg) and seg[i].startswith("(") and seg[i].endswith(")"):
+                    label = f"{label}<br/><small>{html.escape(seg[i])}</small>"
+                    i += 1
+                names = []
+                while i < len(seg) and not any(seg[i].startswith(lb) for lb in offering_labels):
+                    names.append(seg[i])
+                    i += 1
+                offerings.append((label, " ".join(names)))
+            else:
+                i += 1
 
-    kyodok = next((l for l in lines if "교독문" in l), "교독문")
+    # 2) 수요 기도합주회
+    wed_prayer = ""
+    wed_word = ""
+    for l in lines:
+        if l.startswith("기도 :") and len(l) > 4:
+            wed_prayer = l.replace("기도 :", "").strip()
+        if l.startswith("말씀 :") and len(l) > 4:
+            wed_word = l.replace("말씀 :", "").strip()
+
+    # 3) 주일 예배 및 찬양 기도회 순서
+    kyodok = next((l for l in lines if "교독문" in l), "* 교독문")
     kyodok = kyodok.lstrip("* ").strip()
 
     hymns = [l for l in lines if re.search(r"찬송\s*\d+\s*장", l) and "헌금" not in l]
     open_hymn = hymns[0].lstrip("* ").strip() if len(hymns) >= 1 else "찬송"
     close_hymn = hymns[-1].lstrip("* ").strip() if len(hymns) >= 2 else "찬송"
 
+    offering_hymn = next((l for l in lines if "헌금 찬송" in l), "헌금 찬송")
+
     prayer = ""
     for i, l in enumerate(lines):
         if l.startswith("기도") and ("장로" in l or (i + 1 < len(lines) and "장로" in lines[i + 1])):
             prayer = l.replace("기도", "").strip(" :") or lines[i + 1].strip()
             break
-    if not prayer:
-        prayer = "장로"
+    prayer = prayer.replace("나재절", "나재철") or "장로"
 
-    # 성경봉독 및 설교 제목 추출
+    # 오후 예배 제목 (찬양 기도회 / 선교부 헌신예배 등)
+    afternoon_title = "찬양 기도회"
+    afternoon_leader = "김현성 목사"
+    for i, l in enumerate(lines):
+        if "오후 2시 20분" in l and i > 0:
+            afternoon_title = lines[i - 1]
+            if i + 2 < len(lines):
+                afternoon_leader = lines[i + 2]
+            break
+
+    # 성경봉독, 설교 제목, 오후 예배 상세
     scripture_parts = []
     sermon_parts = []
+    sermon_sub = ""
     after_prayer = ""
-    after_meditation = ""
+    after_body = []
 
     for i, l in enumerate(lines):
         if l == "성경봉독":
             j = i + 1
-            while j < len(lines) and lines[j] not in ("기도", "송년 예배 설교", "헌금 찬송", "설교") and "헌금 찬송" not in lines[j]:
+            while j < len(lines):
                 cand = lines[j]
-                if cand == "기도":
+                if cand in ("기도", "송년 예배 설교", "주일 예배 설교") or "헌금 찬송" in cand:
                     break
-                # 성경 구절 패턴 감지
                 if re.search(r"\d+:\d+", cand):
                     scripture_parts.append(cand)
+                    j += 1
                 else:
                     break
-                j += 1
-            # 오후 기도자
             if j < len(lines) and lines[j] == "기도" and j + 1 < len(lines):
                 after_prayer = lines[j + 1]
                 j += 2
-            # 설교 제목 수집
             while j < len(lines):
                 cand = lines[j]
-                if "헌금 찬송" in cand or "치유 &" in cand or "3분 묵상" in cand or "셀안부" in cand or "주기도문" in cand:
-                    if "3분 묵상" in cand and j + 1 < len(lines):
-                        after_meditation = f"3분 묵상 ({lines[j + 1]})"
-                    elif "셀안부" in cand:
-                        after_meditation = cand
+                if "헌금 찬송" in cand or "치유 &" in cand:
                     break
-                if cand not in ("송년 예배 설교", "주일 예배 설교", "(26년 동영상 상영)"):
+                if cand in ("송년 예배 설교", "주일 예배 설교"):
+                    sermon_sub = cand
+                elif cand.startswith("(") and "동영상" in cand:
+                    sermon_parts.append(cand)
+                elif any(k in cand for k in ("3분 묵상", "셀안부", "셀원 기도", "주기도문", "마 6:34")):
+                    after_body.append(cand)
+                else:
                     sermon_parts.append(cand)
                 j += 1
             break
 
+    # 선교부 헌신예배 등 특수 오후예배 처리
+    if "헌신예배" in afternoon_title:
+        spec_start = next((i for i, l in enumerate(lines) if afternoon_title in l), None)
+        if spec_start:
+            for l in lines[spec_start : spec_start + 15]:
+                if "기도" == l:
+                    continue
+                if "권사" in l and not after_prayer:
+                    after_prayer = l
+                elif any(k in l for k in ("특송", "말씀:", "선교사", "경계를")):
+                    after_body.append(l)
+
     scripture = " / ".join(scripture_parts) if scripture_parts else "주일 본문"
-    sermon_title = " ".join(sermon_parts).strip()
-    sermon_title = re.sub(r"\s+", " ", sermon_title)
-    if not sermon_title:
-        sermon_title = "주일예배 말씀"
+    raw_sermon = " ".join(p for p in sermon_parts if not p.startswith("(")).strip()
+    sermon_note = next((p for p in sermon_parts if p.startswith("(")), "")
+    sermon_title = re.sub(r"\s+", " ", raw_sermon) or "주일예배 말씀"
 
-    # 수요 기도합주회
-    wed_prayer = ""
-    wed_word = ""
-    for l in lines:
-        if l.startswith("기도 :") and len(l) > 5:
-            wed_prayer = l.replace("기도 :", "").strip()
-        if l.startswith("말씀 :") and len(l) > 5:
-            wed_word = l.replace("말씀 :", "").strip()
-
-    # 성경일독 주간 계획
+    # 4) 성경일독 주간 계획
     bible_plan = {}
+    bible_plan_title = f"{dt.year}년 성경일독 주간 계획"
     for i, l in enumerate(lines):
         if "성경일독 주간 계획" in l:
+            bible_plan_title = l
             for k in range(i + 1, min(i + 18, len(lines) - 1)):
                 if lines[k] in ("월", "화", "수", "목", "금", "토", "일"):
                     bible_plan[lines[k]] = lines[k + 1]
             break
 
-    # 중보기도 제목
+    # 5) 중보기도 제목
     prayers = []
+    prayer_title = f"{dt.month}월 중보기도 제목"
     for i, l in enumerate(lines):
         if "중보기도 제목" in l:
+            prayer_title = l
             j = i + 1
             while j < len(lines) and "예배 섬김 위원" not in lines[j] and not re.match(r"^\d+월$", lines[j]):
                 if re.match(r"^\d+\.$", lines[j]) and j + 1 < len(lines):
-                    prayers.append(lines[j + 1])
-                    j += 2
+                    item_txt = lines[j + 1]
+                    if j + 2 < len(lines) and not re.match(r"^\d+\.$", lines[j + 2]) and not re.match(r"^\d+월$", lines[j + 2]) and "예배 섬김 위원" not in lines[j + 2]:
+                        item_txt += " " + lines[j + 2]
+                        j += 3
+                    else:
+                        j += 2
+                    prayers.append(item_txt)
                 else:
                     j += 1
             break
 
-    # 목회 이야기 / 칼럼 (작은 일에 충성하는 자에게... 이후 ~ 표어 이전)
+    # 6) 예배 섬김 위원 테이블
+    committee = {"month": f"{dt.month}월", "weeks": [], "rows": {}, "offering_officer": "", "usher": ""}
+    comm_idx = next((i for i, l in enumerate(lines) if "예배 섬김 위원" in l), None)
+    if comm_idx is not None:
+        if comm_idx > 0 and lines[comm_idx - 1].endswith("월"):
+            committee["month"] = lines[comm_idx - 1]
+        seg = lines[comm_idx + 1 : comm_idx + 40]
+        weeks = [w for w in seg[:6] if re.match(r"^\d+주$", w)]
+        n_w = len(weeks) or 4
+        committee["weeks"] = weeks or ["1주", "2주", "3주", "4주"]
+        for role in ("주일예배", "찬양예배", "수요기도회"):
+            if role in seg:
+                r_i = seg.index(role)
+                committee["rows"][role] = seg[r_i + 1 : r_i + 1 + n_w]
+        if "헌금위원" in seg:
+            committee["offering_officer"] = seg[seg.index("헌금위원") + 1]
+        if "안내위원" in seg:
+            committee["usher"] = seg[seg.index("안내위원") + 1]
+
+    # 7) 목포평화교회 이야기 (목회 칼럼 또는 일정)
     story_lines = []
-    start_idx = None
-    for i, l in enumerate(lines):
-        if "작은 일에 충성하는" in l:
-            start_idx = i + 1
-            break
+    start_idx = next((i + 1 for i, l in enumerate(lines) if "작은 일에 충성하는" in l), None)
     if start_idx is not None:
         for l in lines[start_idx:]:
             if "목포평화교회 표어" in l or re.match(r"^1\.$", l):
                 break
             story_lines.append(l)
 
-    # 교회 소식 (1. ~ * 상황에 따라 일정이 변경될 수 있음을 공지합니다.)
+    # 8) 교회 소식 & 생일 축하 & 월간 일정
     news_items = []
     birthday = ""
-    news_start = None
-    for i, l in enumerate(lines):
-        if "목포평화교회 표어" in l:
-            news_start = i + 1
-            break
+    news_start = next((i + 1 for i, l in enumerate(lines) if "목포평화교회 표어" in l), None)
     if news_start is not None:
         j = news_start
         while j < len(lines):
@@ -228,15 +284,12 @@ def parse_bulletin(hwpx_path: Path, date_str: str) -> dict:
                 while k < len(lines) and not re.match(r"^\d+\.$", lines[k]) and "생일 축하" not in lines[k] and not lines[k].startswith("* 상황에 따라") and lines[k] != "●":
                     body_parts.append(lines[k])
                     k += 1
-                body_text = " ".join(body_parts)
-                # 헌금 관련 안내 문구가 있으면 개인정보/헌금 제외 원칙에 따라 건너뜀
-                if "목적헌금" not in body_text and "헌금에 함께" not in body_text:
-                    news_items.append({"num": num, "title": title, "body": body_text})
+                news_items.append({"num": num, "title": title, "body": " ".join(body_parts)})
                 j = k
                 continue
             j += 1
 
-    # 주보 제목 라벨
+    # 주보 카드 제목
     if dt.month == 12 and dt.day >= 26:
         bulletin_title = f"{dt.year}년 송년주일예배 주보"
     elif dt.month == 12 and 19 <= dt.day <= 25:
@@ -247,67 +300,162 @@ def parse_bulletin(hwpx_path: Path, date_str: str) -> dict:
     return {
         "id": f"bulletin-{date_str}",
         "date": date_str,
+        "year": dt.year,
         "displayDate": display_date,
         "volume": volume,
         "title": bulletin_title,
         "sermonTitle": sermon_title,
+        "sermonSub": sermon_sub,
+        "sermonNote": sermon_note,
         "scripture": scripture,
         "preacher": "김현성 담임목사",
         "kyodok": kyodok,
         "openHymn": open_hymn,
         "closeHymn": close_hymn,
+        "offeringHymn": offering_hymn,
         "prayer": prayer,
+        "afternoonTitle": afternoon_title,
+        "afternoonLeader": afternoon_leader,
         "afterPrayer": after_prayer or "담당 권사",
-        "afterMeditation": after_meditation or "찬양과 말씀 나눔",
+        "afterBody": after_body,
         "wedPrayer": wed_prayer,
         "wedWord": wed_word,
-        "storyLines": story_lines[:18],
-        "newsItems": news_items[:6],
+        "offerings": offerings,
+        "storyLines": story_lines,
+        "newsItems": news_items,
         "birthday": birthday,
+        "biblePlanTitle": bible_plan_title,
         "biblePlan": bible_plan,
+        "prayerTitle": prayer_title,
         "prayers": prayers[:5],
+        "committee": committee,
         "pdfUrl": f"bulletins/{date_str}.pdf",
     }
 
 
-def render_bulletin_html(b: dict) -> str:
-    """참조 PDF(2페이지 A4 가로 3단 레이아웃) 스타일의 HTML을 생성한다. (헌금 명단 제외)"""
+def build_story_column_html(b: dict, pastor_uri: str) -> str:
+    """1페이지 왼쪽 단(목포평화교회 이야기)을 1월 3일 PDF 포맷 그대로 구성."""
     e = html.escape
+    lines = [l for l in b["storyLines"] if l != "김현성목사 드림" and l != "김현성 목사 드림"]
 
-    story_html = "".join(
-        f"<p>{e(line)}</p>" for line in b["storyLines"]
-    ) or "<p>기쁨·나눔·회복이 있는 목포평화교회입니다.</p>"
+    # 송년 일정 안내 형식인지 일반 목회 칼럼인지 자동 판별
+    if any("2026년 12월" in l or "2027년 1월" in l for l in lines):
+        return f"""
+        <div class="story-card story-card-navy">
+          <div class="story-card-title">2026년 12월 일정</div>
+          <p><strong>25일</strong> : 예산 편성 모임 2 및 회계 감사</p>
+          <p><strong>25일 : 성탄절 예배 (오전 11:00)</strong><br/><span class="indent-sub">기도: 나재철 장로 (점심 식사는 있습니다.)</span></p>
+          <p><strong>31일 : 송구영신 예배 (밤 11:00)</strong><br/><span class="indent-sub">기도: 문태인 장로 · 친교 (저녁 9:00–11:00)</span></p>
+          <div class="alert-red">목요일 밤 11:00 기도합주회와 송구영신예배를 함께 하겠습니다.</div>
+        </div>
 
-    news_html = "".join(
-        f"""
-        <div class="news-row">
-          <div class="news-head"><span class="num-dot">{e(item['num'])}</span><strong>{e(item['title'])}</strong></div>
-          <p class="news-desc">{e(item['body'])}</p>
+        <div class="story-card story-card-gold">
+          <div class="story-card-title">2027년 1월 일정</div>
+          <p><strong>3일</strong> : 신년예배, 성경일독 시상</p>
+          <p><strong>3일 : 사무총회 (오후 2:30)</strong></p>
+          <p><strong>4일(월)–8일(금) : 신년 특별새벽기도회</strong></p>
+          <div class="dawn-grid">
+            <span><strong>월</strong> : 나재철 장로</span>
+            <span><strong>화</strong> : 문태인 장로</span>
+            <span><strong>수</strong> : 김미림 권사</span>
+            <span><strong>목</strong> : 최미숙 권사</span>
+            <span><strong>금</strong> : 배금란 권사</span>
+          </div>
+        </div>
+
+        <div class="pastor-note-box">
+          <div class="pastor-note-text">
+            <p>※ <strong>12/21일부터 1/1일까지</strong>는 신년 교회 행정과 사무총회 준비로 평매묵을 쉽니다.</p>
+            <p>이 기간 동안 성경일독표를 중심으로 영성훈련을 계속하시기를 바랍니다. 특별히 성경일독에 힘써 주시기 바랍니다.</p>
+          </div>
+          <div class="pastor-pic">
+            <img src="{pastor_uri}" alt="김현성 목사" />
+            <span>김현성 목사 드림</span>
+          </div>
         </div>
         """
-        for item in b["newsItems"]
+
+    # 일반 목회 칼럼 (제목 + 본문 + 김현성 목사 캐리커처)
+    col_title = lines[0] if lines else "목포평화교회 이야기"
+    col_body = lines[1:] if len(lines) > 1 else []
+    body_html = "".join(f"<p>{e(p)}</p>" for p in col_body)
+    return f"""
+    <div class="story-card story-card-navy" style="flex-grow:1; display:flex; flex-direction:column;">
+      <div class="story-card-title">{e(col_title)}</div>
+      <div class="column-body" style="flex-grow:1;">{body_html}</div>
+      <div class="pastor-sign-inline">
+        <img src="{pastor_uri}" alt="김현성 목사" />
+        <span>김현성 목사 드림</span>
+      </div>
+    </div>
+    """
+
+
+def render_bulletin_html(b: dict, assets: dict) -> str:
+    """2027.01.03 연습 PDF와 동일한 2페이지 A4 가로 3단 주보 HTML."""
+    e = html.escape
+
+    # 헌금 표 행
+    offering_rows = ""
+    for label, names in b["offerings"]:
+        offering_rows += f"<tr><th>{label}</th><td>{e(names)}</td></tr>"
+    if not offering_rows:
+        offering_rows = "<tr><th>주일헌금</th><td>감사함으로 드립니다.</td></tr>"
+
+    # 오후 찬양기도회 중간 내용
+    after_mid_html = "<br/>".join(e(x) for x in b["afterBody"]) if b["afterBody"] else "말씀과 찬양"
+
+    # 교회 소식 (원형 번호)
+    news_html = "".join(
+        f"""
+        <div class="news-item">
+          <div class="news-head"><span class="circ-num">{e(it['num'])}</span><strong>{e(it['title'])}</strong></div>
+          <p class="news-body">{e(it['body'])}</p>
+        </div>
+        """
+        for it in b["newsItems"][:6]
     )
 
     birthday_html = (
-        f'<div class="birthday-box">● 생일 축하합니다 : <strong>{e(b["birthday"])}</strong></div>'
+        f'<div class="birthday-bar">● <strong>생일 축하합니다.</strong> &nbsp; {e(b["birthday"])}</div>'
         if b["birthday"]
         else ""
     )
 
-    days_left = ["월", "화", "수"]
-    days_right = ["목", "금", "토", "일"]
+    # 성경일독 주간 계획 (토=파랑, 일=빨강)
     plan = b["biblePlan"]
+    pairs = [("월", "목"), ("화", "금"), ("수", "토"), ("", "일")]
     bible_rows = ""
-    for idx in range(4):
-        l_day = days_left[idx] if idx < len(days_left) else ""
-        l_val = plan.get(l_day, "") if l_day else ""
-        r_day = days_right[idx]
-        r_val = plan.get(r_day, "")
-        bible_rows += f"<tr><th>{l_day}</th><td>{e(l_val)}</td><th>{r_day}</th><td>{e(r_val)}</td></tr>"
+    for l_d, r_d in pairs:
+        r_cls = "sat" if r_d == "토" else ("sun" if r_d == "일" else "")
+        bible_rows += (
+            f"<tr>"
+            f"<th>{l_d}</th><td>{e(plan.get(l_d, '')) if l_d else ''}</td>"
+            f"<th class='{r_cls}'>{r_d}</th><td class='{r_cls}'>{e(plan.get(r_d, ''))}</td>"
+            f"</tr>"
+        )
 
-    prayers_html = "".join(
-        f"<li>{e(p)}</li>" for p in b["prayers"]
-    ) or "<li>교회와 가정, 다음 세대의 부흥과 평안을 위해 기도합니다.</li>"
+    prayers_html = "".join(f"<li>{e(p)}</li>" for p in b["prayers"])
+
+    # 예배 섬김 위원 표
+    comm = b["committee"]
+    weeks = comm["weeks"]
+    w_headers = "".join(f"<th>{e(w)}</th>" for w in weeks)
+    comm_rows = ""
+    for role in ("주일예배", "찬양예배", "수요기도회"):
+        vals = comm["rows"].get(role, [""] * len(weeks))
+        tds = "".join(f"<td>{e(v)}</td>" for v in vals)
+        comm_rows += f"<tr><th>{role}</th>{tds}</tr>"
+
+    # 표어 배너
+    banner_html = (
+        f'<div class="motto-banner"><img src="{assets["motto"]}" alt="목포평화교회 표어" /></div>'
+        if assets["motto"]
+        else '<div class="motto-fallback">2027년 표어 : 성령충만! 은혜충만!</div>'
+    )
+
+    # 설교 메모 줄 11개
+    memo_lines = "".join('<div class="memo-line"></div>' for _ in range(11))
 
     return f"""<!DOCTYPE html>
 <html lang="ko">
@@ -316,342 +464,554 @@ def render_bulletin_html(b: dict) -> str:
 <style>
   @page {{
     size: A4 landscape;
-    margin: 9mm;
+    margin: 7mm 8mm;
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
-    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-    color: #1F2937;
-    font-size: 9.2pt;
-    line-height: 1.48;
+    font-family: 'Malgun Gothic', 'Pretendard', sans-serif;
+    color: #1E293B;
+    font-size: 8.6pt;
+    line-height: 1.44;
     background: #FFFFFF;
   }}
   .page {{
     width: 100%;
-    height: 190mm;
+    height: 194mm;
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 7mm;
+    gap: 6.5mm;
     page-break-after: always;
+    overflow: hidden;
   }}
   .page:last-child {{ page-break-after: auto; }}
   .col {{
     display: flex;
     flex-direction: column;
-    border-right: 1px dashed #CBD5E1;
-    padding-right: 6mm;
+    height: 100%;
+    position: relative;
   }}
-  .col:last-child {{ border-right: none; padding-right: 0; }}
-  .bar {{
-    background: #102A43;
+  .col:not(:last-child)::after {{
+    content: "";
+    position: absolute;
+    top: 0;
+    right: -3.25mm;
+    height: 100%;
+    border-right: 1px dashed #E2E8F0;
+  }}
+
+  /* 상단 다크네이비 헤더 바 (1월 3일 PDF 동일) */
+  .top-bar {{
+    background: #1B2A4A;
     color: #FFFFFF;
-    padding: 6px 10px;
-    border-radius: 4px;
+    padding: 5.5px 11px;
+    border-bottom: 2.5px solid #C6922B;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }}
-  .bar h2 {{ font-size: 10.5pt; font-weight: 700; }}
-  .bar span {{ font-size: 7.5pt; color: #FDE68A; letter-spacing: 0.05em; }}
-  .section-box {{
-    border: 1px solid #D9E2EC;
-    border-radius: 5px;
-    padding: 8px 10px;
-    margin-bottom: 9px;
-    background: #FBFDFE;
-  }}
-  .section-title {{
+  .top-bar h2 {{ font-size: 10.5pt; font-weight: 700; letter-spacing: -0.02em; }}
+  .top-bar span {{ font-size: 7.4pt; color: #CBD5E1; letter-spacing: 0.04em; }}
+
+  /* 섹션 소제목 (왼쪽 네이비/골드 수직 바) */
+  .sec-head {{
     font-size: 9pt;
     font-weight: 700;
-    color: #102A43;
-    border-left: 3px solid #C6922B;
+    color: #1B2A4A;
+    border-left: 3.5px solid #1B2A4A;
     padding-left: 6px;
-    margin-bottom: 6px;
+    margin: 7px 0 4px;
   }}
-  .story p {{ margin-bottom: 5px; font-size: 8.6pt; color: #334155; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 8.2pt; }}
-  th, td {{ border: 1px solid #DCE4EC; padding: 4px 6px; text-align: left; }}
-  th {{ background: #F0F4F8; color: #102A43; font-weight: 700; text-align: center; }}
-  .brand-head {{
-    text-align: center;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #102A43;
+  .sec-head.gold {{ border-left-color: #C6922B; }}
+
+  /* 1단 이야기 카드 */
+  .story-card {{
+    border: 1px solid #CBD5E1;
+    border-radius: 3px;
+    padding: 8px 10px;
     margin-bottom: 8px;
+    background: #FFFFFF;
   }}
-  .brand-head .sub {{ font-size: 8pt; color: #C6922B; font-weight: 700; }}
-  .brand-head h1 {{ font-size: 16pt; color: #102A43; letter-spacing: -0.02em; margin: 2px 0; }}
-  .brand-head .en {{ font-size: 7.5pt; color: #64748B; }}
-  .issue-row {{
+  .story-card-navy {{ border-top: 2.5px solid #1B2A4A; }}
+  .story-card-gold {{ border-top: 2.5px solid #C6922B; }}
+  .story-card-title {{
+    font-size: 9.8pt;
+    font-weight: 700;
+    color: #1B2A4A;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #E2E8F0;
+  }}
+  .story-card p {{ margin-bottom: 4px; font-size: 8.4pt; }}
+  .indent-sub {{ display: inline-block; padding-left: 8px; color: #475569; font-size: 8pt; }}
+  .alert-red {{
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-left: 3px solid #B91C1C;
+    background: #FEF2F2;
+    color: #991B1B;
+    font-weight: 700;
+    font-size: 8.1pt;
+  }}
+  .dawn-grid {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 10px;
+    margin-top: 5px;
+    padding: 6px 8px;
+    background: #F8FAFC;
+    border-radius: 3px;
+    font-size: 8.2pt;
+  }}
+  .pastor-note-box {{
+    margin-top: auto;
+    border: 1px solid #E5D5B5;
+    border-top: 2.5px solid #C6922B;
+    background: #FCF9F2;
+    padding: 8px 9px;
     display: flex;
-    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+  }}
+  .pastor-note-text {{ flex: 1; font-size: 8.1pt; line-height: 1.5; }}
+  .pastor-note-text p {{ margin-bottom: 4px; }}
+  .pastor-pic {{
+    width: 68px;
+    text-align: center;
+    flex-shrink: 0;
+  }}
+  .pastor-pic img {{
+    width: 64px;
+    height: 78px;
+    object-fit: cover;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    margin: 0 auto 3px;
+  }}
+  .pastor-pic span {{ font-size: 7.4pt; font-weight: 700; color: #1B2A4A; display: block; }}
+  .column-body p {{ font-size: 8.1pt; line-height: 1.52; margin-bottom: 4.5px; color: #334155; }}
+  .pastor-sign-inline {{
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }}
+  .pastor-sign-inline img {{ width: 42px; height: 50px; object-fit: cover; border: 1px solid #E2E8F0; }}
+  .pastor-sign-inline span {{ font-size: 8.2pt; font-weight: 700; color: #1B2A4A; }}
+
+  /* 공통 테이블 (1월 3일 PDF의 깔끔한 수평선 스타일) */
+  table {{ width: 100%; border-collapse: collapse; }}
+  .t-clean {{ border-top: 1.5px solid #1B2A4A; border-bottom: 1.5px solid #1B2A4A; font-size: 7.8pt; }}
+  .t-clean th, .t-clean td {{
+    padding: 3px 5px;
+    border-bottom: 1px solid #E2E8F0;
+    vertical-align: middle;
+  }}
+  .t-clean th {{
+    background: #F4F6F9;
+    color: #1B2A4A;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }}
+  .t-offering th {{ width: 56px; border-right: 1px solid #E2E8F0; font-size: 7.6pt; }}
+  .t-offering td {{ font-size: 7.5pt; line-height: 1.38; color: #1E293B; }}
+
+  /* 주중/수요 기도회 2열 카드 */
+  .pray-2col {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 7px 0;
+  }}
+  .pray-box {{
+    border: 1px solid #CBD5E1;
+    border-top: 2px solid #1B2A4A;
+    background: #F8FAFC;
+    padding: 6px 8px;
+    font-size: 7.7pt;
+    text-align: center;
+  }}
+  .pray-box.gold {{ border-top-color: #C6922B; background: #FCF9F2; }}
+  .pray-box h4 {{ font-size: 8.3pt; color: #1B2A4A; margin-bottom: 3px; }}
+  .pray-box .left {{ text-align: left; margin-top: 3px; color: #334155; }}
+
+  /* 3단: 표지 및 예배 순서 */
+  .cover-logo {{
+    text-align: center;
+    padding: 2px 0 4px;
+  }}
+  .cover-logo img {{ height: 42px; margin: 0 auto; object-fit: contain; }}
+  .cover-slogan {{
+    text-align: center;
     font-size: 8.5pt;
     font-weight: 700;
-    color: #102A43;
-    background: #FEF9E7;
-    border: 1px solid #F3D98B;
-    padding: 4px 8px;
-    border-radius: 4px;
-    margin-bottom: 8px;
+    color: #9A3412;
+    margin-bottom: 4px;
   }}
-  .worship-grid {{
-    display: grid;
-    grid-template-columns: 1.35fr 0.85fr;
-    border: 1px solid #102A43;
+  .cover-issue {{
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.2pt;
+    font-weight: 700;
+    color: #1B2A4A;
+    border-top: 1.5px solid #1B2A4A;
+    border-bottom: 1.5px solid #1B2A4A;
+    padding: 3px 4px;
+    margin-bottom: 5px;
+  }}
+
+  .worship-table {{
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1.5px solid #1B2A4A;
+    border-bottom: 1.5px solid #1B2A4A;
+    font-size: 8.2pt;
+    flex-grow: 1;
+  }}
+  .worship-table thead th {{
+    background: #1B2A4A;
+    color: #FFFFFF;
+    padding: 5px 4px;
+    text-align: center;
+    font-size: 8.8pt;
+  }}
+  .worship-table thead th small {{
+    display: block;
+    font-weight: 400;
+    font-size: 7.4pt;
+    color: #CBD5E1;
+  }}
+  .worship-table tbody td {{
+    padding: 3.5px 6px;
+    text-align: center;
+    border-bottom: 1px solid #E2E8F0;
+    vertical-align: middle;
+  }}
+  .worship-table tbody td.right-col {{
+    border-left: 1px solid #CBD5E1;
+    width: 36%;
+  }}
+  .sermon-cell {{
+    background: #FCF9F2;
+    padding: 7px 6px !important;
+  }}
+  .sermon-cell .sub {{ font-size: 7.5pt; color: #475569; margin-bottom: 2px; }}
+  .sermon-cell .main {{ font-size: 9.6pt; font-weight: 700; color: #9A3412; line-height: 1.32; }}
+  .sermon-cell .note {{ font-size: 7.3pt; color: #64748B; margin-top: 2px; }}
+
+  .stand-note {{
+    font-size: 7.4pt;
+    color: #B91C1C;
+    margin-top: 3px;
+  }}
+  .quote-line {{
+    text-align: center;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #1B2A4A;
+    padding: 3px 0 4px;
+    border-bottom: 1.5px solid #1B2A4A;
+    margin-bottom: 4px;
+  }}
+  .cover-footer {{
+    text-align: center;
+    font-size: 7.5pt;
+    color: #334155;
+    line-height: 1.42;
+  }}
+  .cover-footer .yt-line {{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+    color: #1B2A4A;
+    margin-top: 2px;
+  }}
+  .cover-footer .yt-line img {{ height: 11px; }}
+
+  /* PAGE 2 */
+  .motto-banner {{
+    margin-bottom: 8px;
     border-radius: 4px;
     overflow: hidden;
-    flex-grow: 1;
-    margin-bottom: 8px;
+    border: 1px solid #E2E8F0;
   }}
-  .wg-head {{
-    background: #102A43;
-    color: #FFFFFF;
+  .motto-banner img {{ width: 100%; height: 64px; object-fit: cover; display: block; }}
+  .motto-fallback {{
+    background: #1B2A4A; color: #FDE68A; text-align: center; padding: 12px;
+    font-weight: 700; font-size: 11pt; border-radius: 4px; margin-bottom: 8px;
+  }}
+  .news-item {{ margin-bottom: 7px; }}
+  .news-head {{ display: flex; align-items: center; gap: 5px; font-size: 8.6pt; color: #1B2A4A; margin-bottom: 1.5px; }}
+  .circ-num {{
+    display: inline-flex; width: 14px; height: 14px; border-radius: 50%;
+    background: #1B2A4A; color: #FFFFFF; font-size: 7.4pt; font-weight: 700;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }}
+  .news-body {{ padding-left: 19px; font-size: 8pt; color: #334155; line-height: 1.44; }}
+  .birthday-bar {{
+    margin-top: auto;
+    margin-bottom: 7px;
+    padding: 6px 9px;
+    border: 1px solid #E5D5B5;
+    border-left: 3.5px solid #C6922B;
+    background: #FCF9F2;
+    font-size: 8.2pt;
+    color: #1B2A4A;
+  }}
+  .cal-note {{ font-size: 7pt; color: #64748B; margin-bottom: 2px; }}
+  .cal-table {{ border-bottom: 1.5px solid #1B2A4A; font-size: 7.6pt; }}
+  .cal-table th {{ background: #1B2A4A; color: #FFFFFF; padding: 4px; text-align: center; font-size: 8.2pt; }}
+  .cal-table td {{ padding: 5px 7px; vertical-align: top; line-height: 1.45; border-right: 1px solid #E2E8F0; }}
+  .cal-table td:last-child {{ border-right: none; }}
+
+  /* PAGE 2 - 2단 말씀 메모 */
+  .memo-header {{
     text-align: center;
-    padding: 5px;
-    font-size: 8.8pt;
+    font-size: 10pt;
     font-weight: 700;
+    color: #1B2A4A;
+    padding: 6px 4px;
+    background: #FCF9F2;
+    border-top: 1px solid #E5D5B5;
+    border-bottom: 1.5px solid #C6922B;
+    margin-bottom: 6px;
   }}
-  .wg-head small {{ display: block; font-size: 7.4pt; font-weight: 400; color: #FDE68A; }}
-  .wg-body {{ padding: 6px 8px; font-size: 8.2pt; border-right: 1px solid #CBD5E1; }}
-  .wg-body:last-child {{ border-right: none; }}
-  .wg-item {{ padding: 3px 0; border-bottom: 1px dotted #E2E8F0; text-align: center; }}
-  .wg-item:last-child {{ border-bottom: none; }}
-  .sermon-highlight {{
-    margin: 5px 0;
-    padding: 6px;
-    background: #FFFBEB;
-    border: 1px solid #F3D98B;
-    border-radius: 4px;
-    text-align: center;
-  }}
-  .sermon-highlight .sc {{ font-size: 7.8pt; color: #64748B; }}
-  .sermon-highlight .st {{ font-size: 9.5pt; font-weight: 700; color: #991B1B; margin-top: 2px; }}
-  .foot-card {{
-    background: #F8FAFC;
-    border-top: 2px solid #102A43;
+  .memo-lines {{ flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 10px; }}
+  .memo-line {{ border-bottom: 1px dashed #CBD5E1; height: 18px; }}
+  .clean-groups {{
     padding: 6px 8px;
-    font-size: 7.8pt;
-    text-align: center;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    font-size: 7.9pt;
+    line-height: 1.5;
+    margin-bottom: 5px;
+  }}
+
+  /* PAGE 2 - 3단 선교/성경일독/기도/위원 */
+  .mission-box {{
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 6px 9px;
+    font-size: 8pt;
+    line-height: 1.5;
+  }}
+  .sat {{ color: #1D4ED8 !important; font-weight: 700; }}
+  .sun {{ color: #DC2626 !important; font-weight: 700; }}
+  .prayer-box {{
+    background: #FCF9F2;
+    border: 1px solid #E5D5B5;
+    padding: 6px 9px 6px 22px;
+    font-size: 7.7pt;
+    line-height: 1.46;
     color: #334155;
   }}
-  .foot-card strong {{ color: #102A43; }}
-  .motto-box {{
-    background: linear-gradient(135deg, #102A43, #1E3A5F);
-    color: #FFFFFF;
-    padding: 12px 10px;
-    border-radius: 6px;
-    text-align: center;
-    margin-bottom: 10px;
-  }}
-  .motto-box .yr {{ font-size: 7.8pt; color: #FDE68A; font-weight: 700; }}
-  .motto-box .tx {{ font-size: 13pt; font-weight: 700; margin: 4px 0; }}
-  .motto-box .sm {{ font-size: 7.6pt; color: #E2E8F0; }}
-  .news-row {{ margin-bottom: 8px; }}
-  .news-head {{ display: flex; align-items: center; gap: 5px; margin-bottom: 2px; font-size: 8.8pt; color: #102A43; }}
-  .num-dot {{
-    display: inline-flex; width: 15px; height: 15px; border-radius: 50%;
-    background: #102A43; color: #FFFFFF; font-size: 7.5pt; align-items: center; justify-content: center;
-  }}
-  .news-desc {{ font-size: 8.2pt; color: #334155; padding-left: 20px; }}
-  .birthday-box {{
-    margin-top: 6px;
-    padding: 6px 8px;
-    background: #FEF9E7;
-    border: 1px solid #F3D98B;
-    border-radius: 4px;
-    font-size: 8.4pt;
-  }}
-  .memo-area {{
-    flex-grow: 1;
-    border: 1px solid #D9E2EC;
-    border-radius: 5px;
-    padding: 10px;
-    margin-bottom: 10px;
-    background: repeating-linear-gradient(#FFFFFF, #FFFFFF 22px, #E2E8F0 23px);
-  }}
-  .memo-title {{
-    background: #FFFFFF;
-    text-align: center;
-    font-size: 10.5pt;
-    font-weight: 700;
-    color: #102A43;
-    padding: 4px 0 8px;
-    border-bottom: 1.5px solid #102A43;
-    margin-bottom: 10px;
-  }}
-  .prayer-list {{ padding-left: 16px; font-size: 8.2pt; color: #334155; }}
-  .prayer-list li {{ margin-bottom: 4px; }}
-  .bottom-quote {{
+  .prayer-box li {{ margin-bottom: 2.5px; }}
+  .comm-table {{ border-top: 1.5px solid #1B2A4A; border-bottom: 1.5px solid #1B2A4A; font-size: 7.6pt; text-align: center; }}
+  .comm-table th, .comm-table td {{ padding: 3px 3px; border-bottom: 1px solid #E2E8F0; text-align: center; }}
+  .comm-table th {{ background: #F4F6F9; color: #1B2A4A; font-weight: 700; }}
+  .bottom-bar {{
     margin-top: auto;
-    background: #102A43;
+    background: #1B2A4A;
     color: #FFFFFF;
     text-align: center;
-    padding: 7px;
-    border-radius: 4px;
-    font-size: 8.4pt;
+    padding: 6px;
+    font-size: 8.5pt;
     font-weight: 700;
+    border-radius: 3px;
   }}
 </style>
 </head>
 <body>
-  <!-- PAGE 1 -->
+  <!-- ==================== PAGE 1 ==================== -->
   <div class="page">
     <!-- 1단: 목포평화교회 이야기 -->
     <div class="col">
-      <div class="bar"><h2>목포평화교회 이야기</h2><span>기쁨 · 나눔 · 회복</span></div>
-      <div class="section-box story" style="flex-grow:1;">
-        {story_html}
-      </div>
-      <div class="foot-card">
-        <strong>“기대하고 예배드리면 기대 이상으로 부어주신다.”</strong>
-      </div>
+      <div class="top-bar"><h2>목포평화교회 이야기</h2><span>기쁨 · 나눔 · 회복</span></div>
+      {build_story_column_html(b, assets["pastor"])}
     </div>
 
-    <!-- 2단: 교회 비전 · 예배 안내 · 섬기는 사람들 (헌금 명단 제외) -->
+    <!-- 2단: 주일 헌금 · 교회 안내 -->
     <div class="col">
-      <div class="bar"><h2>예배 및 교회 안내</h2><span>WORSHIP &amp; INFO</span></div>
+      <div class="top-bar"><h2>주일 헌금 · 교회 안내</h2><span>OFFERING &amp; INFO</span></div>
 
-      <div class="motto-box">
-        <div class="yr">2027년 목포평화교회 표어</div>
-        <div class="tx">성령충만! 은혜충만!</div>
-        <div class="sm">① 말씀과 기도로 채우는 영성 · ② 성령의 열매를 맺는 인격 · ③ 권능으로 증인되는 사명</div>
+      <table class="t-clean t-offering">
+        {offering_rows}
+      </table>
+
+      <div class="sec-head">예배 및 기도회 안내</div>
+      <table class="t-clean">
+        <tr><th>주 일 예 배</th><td>오전 11시</td><th>유 초 등 부</th><td>주일 오전 11시</td></tr>
+        <tr><th>주일찬양예배</th><td>오후 2시20분</td><th>중·고·청년부</th><td>주일 오전 11시</td></tr>
+        <tr><th>수요기도회</th><td>오후 7시30분</td><th>특별새벽기도회</th><td>연중 2회</td></tr>
+        <tr><th>주중기도회</th><td colspan="3">월–금 새벽 6:00–밤 10:00 (교회본당 &amp; 가정)</td></tr>
+      </table>
+
+      <div class="pray-2col">
+        <div class="pray-box">
+          <h4>주중 기도회</h4>
+          <div>월–금 새벽 6:00–밤 10:00<br/>본당 / 가정</div>
+          <div style="margin-top:4px; color:#64748B; font-size:7.3pt;">편한 시간에 나오셔서<br/>기도하시길 바랍니다.</div>
+        </div>
+        <div class="pray-box gold">
+          <h4>수요 기도합주회</h4>
+          <div>저녁 7:30 · 본당</div>
+          <div class="left">기도 : {e(b['wedPrayer'])}<br/>말씀 : {e(b['wedWord'])}</div>
+        </div>
       </div>
 
-      <div class="section-box">
-        <div class="section-title">예배 및 기도회 안내</div>
-        <table>
-          <tr><th>주일예배</th><td>오전 11:00</td><th>유초등부</th><td>주일 오전 11:00</td></tr>
-          <tr><th>주일찬양예배</th><td>오후 2:20</td><th>중·고·청년부</th><td>주일 오전 11:00</td></tr>
-          <tr><th>수요기도회</th><td>오후 7:30</td><th>특별새벽기도회</th><td>연중 2회</td></tr>
-          <tr><th>주중기도회</th><td colspan="3">월~금 새벽 6:00 ~ 밤 10:00 (본당 및 가정)</td></tr>
-        </table>
-      </div>
-
-      <div class="section-box">
-        <div class="section-title">수요 기도합주회</div>
-        <table>
-          <tr><th>시간</th><td>수요일 저녁 7:30 (본당)</td></tr>
-          <tr><th>기도</th><td>{e(b['wedPrayer'] or '담당자')}</td></tr>
-          <tr><th>말씀</th><td>{e(b['wedWord'] or '김현성 담임목사')}</td></tr>
-        </table>
-      </div>
-
-      <div class="section-box" style="margin-bottom:0;">
-        <div class="section-title">섬기는 사람들</div>
-        <table>
-          <tr><th>담임목사</th><td>김현성</td><th>명예장로</th><td>장명회</td></tr>
-          <tr><th>원로목사</th><td>김신배</td><th>지 휘</th><td>나재철</td></tr>
-          <tr><th>시무장로</th><td>나재철 문태인</td><th>반 주</th><td>조은아</td></tr>
-          <tr><th>원로장로</th><td colspan="3">염주섭</td></tr>
-        </table>
-      </div>
+      <div class="sec-head gold" style="margin-top:auto;">섬기는 사람들</div>
+      <table class="t-clean">
+        <tr><th>담임목사</th><td><strong>김현성</strong></td><th>명예장로</th><td>장명회</td></tr>
+        <tr><th>원로목사</th><td>김신배</td><th>지 휘</th><td>나재철</td></tr>
+        <tr><th>시무장로</th><td>나재철 문태인</td><th>반 주</th><td>조은아</td></tr>
+        <tr><th>원로장로</th><td colspan="3">염주섭</td></tr>
+      </table>
     </div>
 
-    <!-- 3단: 표지 및 주일 예배 순서 -->
+    <!-- 3단: 표지 및 예배 순서 -->
     <div class="col">
-      <div class="brand-head">
-        <div class="sub">기쁨·나눔·회복이 있는</div>
-        <h1>목포평화교회</h1>
-        <div class="en">기독교대한성결교회 · Mokpo Pyunghwa Church</div>
-      </div>
-
-      <div class="issue-row">
+      <div class="cover-logo"><img src="{assets['logo']}" alt="목포평화교회" /></div>
+      <div class="cover-slogan">우리는 기쁨, 나눔, 회복이 있는 교회입니다.</div>
+      <div class="cover-issue">
         <span>({e(b['volume'])})</span>
         <span>{e(b['displayDate'])}</span>
       </div>
 
-      <div class="worship-grid">
-        <div class="wg-head">주일 예배<small>오전 11시</small></div>
-        <div class="wg-head" style="border-left:1px solid #334E68;">찬양 기도회<small>오후 2시 20분</small></div>
+      <table class="worship-table">
+        <thead>
+          <tr>
+            <th>주일 예배<small>오전 11시</small></th>
+            <th>{e(b['afternoonTitle'])}<small>오후 2시 20분</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>사회/환영 <strong>김현성목사</strong></td><td class="right-col">{e(b['afternoonLeader'])}</td></tr>
+          <tr><td>찬양팀과 함께</td><td class="right-col" rowspan="4">찬양팀과 함께</td></tr>
+          <tr><td>* 살아계신 성령님/참회의 기도</td></tr>
+          <tr><td>* 신앙고백 (사도신경)</td></tr>
+          <tr><td>* {e(b['kyodok'])}</td></tr>
+          <tr><td>{e(b['openHymn'])}</td><td class="right-col" rowspan="3">기도<br/><strong>{e(b['afterPrayer'])}</strong></td></tr>
+          <tr><td>기도 &nbsp; <strong>{e(b['prayer'])}</strong></td></tr>
+          <tr><td>할렐루야 성가대 찬양</td></tr>
+          <tr><td>성경봉독<br/><strong>{e(b['scripture'])}</strong></td><td class="right-col" rowspan="2">{after_mid_html}</td></tr>
+          <tr>
+            <td class="sermon-cell">
+              {f'<div class="sub">{e(b["sermonSub"])}</div>' if b["sermonSub"] else ''}
+              <div class="main">{e(b['sermonTitle'])}</div>
+              {f'<div class="note">{e(b["sermonNote"])}</div>' if b["sermonNote"] else ''}
+            </td>
+          </tr>
+          <tr><td>{e(b['offeringHymn'])}</td><td class="right-col" rowspan="4">찬양팀과 함께</td></tr>
+          <tr><td>치유 &amp; 헌금기도</td></tr>
+          <tr><td>환영 &amp; 교회소식</td></tr>
+          <tr><td>* {e(b['closeHymn'])}</td></tr>
+          <tr><td><strong>* 축 도</strong></td><td class="right-col"><strong>주기도문</strong></td></tr>
+        </tbody>
+      </table>
 
-        <div class="wg-body">
-          <div class="wg-item">사회/환영 · 김현성 목사</div>
-          <div class="wg-item">찬양팀과 함께</div>
-          <div class="wg-item">* 살아계신 성령님 / 참회의 기도</div>
-          <div class="wg-item">* 신앙고백 (사도신경)</div>
-          <div class="wg-item">* {e(b['kyodok'])}</div>
-          <div class="wg-item">{e(b['openHymn'])}</div>
-          <div class="wg-item">기도 · <strong>{e(b['prayer'])}</strong></div>
-          <div class="wg-item">할렐루야 성가대 찬양</div>
-          <div class="sermon-highlight">
-            <div class="sc">성경봉독: {e(b['scripture'])}</div>
-            <div class="st">{e(b['sermonTitle'])}</div>
-          </div>
-          <div class="wg-item">치유 &amp; 기도</div>
-          <div class="wg-item">환영 &amp; 교회소식</div>
-          <div class="wg-item">* {e(b['closeHymn'])}</div>
-          <div class="wg-item">* 축도</div>
-        </div>
-
-        <div class="wg-body" style="display:flex; flex-direction:column; justify-content:space-around;">
-          <div class="wg-item">인도 · 김현성 목사</div>
-          <div class="wg-item">찬양팀과 함께</div>
-          <div class="wg-item">기도<br/><strong>{e(b['afterPrayer'])}</strong></div>
-          <div class="wg-item">{e(b['afterMeditation'])}</div>
-          <div class="wg-item">찬양과 합심기도</div>
-          <div class="wg-item">주기도문</div>
-        </div>
-      </div>
-
-      <div class="foot-card">
-        <strong>기독교대한성결교회 목포평화교회</strong> (1977년 10월 7일 창립)<br/>
-        전남 목포시 용당로 17 (산정동) 58744 · ☎ 061-244-9128 / 010-5910-0191<br/>
-        유튜브 채널 : <strong>평매묵 (평화매일묵상)</strong>
+      <div class="stand-note">* 표는 일어서서</div>
+      <div class="quote-line">“기대하고 예배드리면 기대 이상으로 부어주신다.”</div>
+      <div class="cover-footer">
+        <strong>기독교대한성결교회 목포평화교회</strong><br/>
+        교회창립 1977년 10월 7일<br/>
+        주소: 목포시 용당로 17 (산정동) 58744<br/>
+        전화: 061) 244-9128, 010-5910-0191<br/>
+        <span class="yt-line"><img src="{assets['youtube']}" alt="YouTube" /> : 평매묵</span>
       </div>
     </div>
   </div>
 
-  <!-- PAGE 2 -->
+  <!-- ==================== PAGE 2 ==================== -->
   <div class="page">
     <!-- 1단: 목포평화교회 소식 -->
     <div class="col">
-      <div class="bar"><h2>목포평화교회 소식</h2><span>CHURCH NEWS</span></div>
-      <div class="section-box" style="flex-grow:1;">
-        {news_html}
-        {birthday_html}
-      </div>
+      <div class="top-bar"><h2>목포평화교회 소식</h2><span>CHURCH NEWS</span></div>
+      {banner_html}
+      <div style="flex-grow:1;">{news_html}</div>
+      {birthday_html}
+      <div class="cal-note">* 상황에 따라 일정이 변경될 수 있음을 공지합니다.</div>
+      <table class="cal-table">
+        <tr><th>12월</th><th>1월</th></tr>
+        <tr>
+          <td>
+            6. 성찬식<br/>
+            13. 선교부 헌신예배, 당회<br/>
+            20. 월례회, 기관보고 마감<br/>
+            20. 예산편성 모임 1차<br/>
+            25. 성탄절 예배<br/>
+            27. 예산편성 2차, 재정 감사<br/>
+            31. 송구영신예배
+          </td>
+          <td>
+            3. 성경 일독 시상<br/>
+            3. 사무총회(예정)<br/>
+            4–8. 신년특별새벽기도회<br/>
+            11–15. 목회설교 기획주간<br/>
+            31. 셀예배
+          </td>
+        </tr>
+      </table>
     </div>
 
     <!-- 2단: 주일 말씀 메모 -->
     <div class="col">
-      <div class="bar"><h2>주일 말씀 메모</h2><span>SERMON NOTES</span></div>
-      <div class="memo-area">
-        <div class="memo-title">{e(b['sermonTitle'])}</div>
+      <div class="top-bar"><h2>주일 말씀 메모</h2><span>SERMON NOTES</span></div>
+      <div class="memo-header">{e(b['sermonTitle'])}</div>
+      <div class="memo-lines">{memo_lines}</div>
+
+      <div class="sec-head gold">여전도회 조편성 및 교회 청소 담당</div>
+      <div class="clean-groups">
+        1조 : 김미림 김진숙 박경숙<br/>
+        2조 : 배금란 고향순 최미숙<br/>
+        3조 : 장덕순 김향임 백애순
       </div>
-      <div class="section-box" style="margin-bottom:0;">
-        <div class="section-title">여전도회 조편성 및 교회 청소</div>
-        <table>
-          <tr><th>1조</th><td>김미림 · 김진숙 · 박경숙</td></tr>
-          <tr><th>2조</th><td>배금란 · 고향순 · 최미숙</td></tr>
-          <tr><th>3조</th><td>장덕순 · 김향임 · 백애순</td></tr>
-        </table>
-      </div>
+      <table class="t-clean">
+        <tr><th>12/5</th><td>여전도회 1조</td><th>1/2</th><td>여전도회 1조</td></tr>
+        <tr><th>12</th><td>여전도회 2조</td><th>9</th><td>여전도회 2조</td></tr>
+        <tr><th>19</th><td>여전도회 3조</td><th>16</th><td>여전도회 3조</td></tr>
+        <tr><th>26</th><td>남전도회</td><th>23</th><td>남전도회</td></tr>
+        <tr><th></th><td></td><th>30</th><td>여전도회 1조</td></tr>
+      </table>
     </div>
 
-    <!-- 3단: 선교지 · 성경일독 · 중보기도 -->
+    <!-- 3단: 교회 안내 및 예배 위원 -->
     <div class="col">
-      <div class="bar"><h2>교회 안내 및 기도</h2><span>MINISTRY &amp; PRAYER</span></div>
+      <div class="top-bar"><h2>교회 안내 및 예배 위원</h2><span>MINISTRY &amp; PRAYER</span></div>
 
-      <div class="section-box">
-        <div class="section-title">후원하는 선교지 및 교회</div>
-        <ol class="prayer-list">
-          <li>유동교회 (국내 선교)</li>
-          <li>호주 원주민 선교 (허유신 선교사)</li>
-          <li>일본 선교</li>
-        </ol>
+      <div class="sec-head" style="margin-top:0;">후원하는 선교지 및 교회 (개인 후원 포함)</div>
+      <div class="mission-box">
+        1. 유동교회 (지도, 강은택 목사)<br/>
+        2. 원주민 선교 (호주, 허유신 선교사)<br/>
+        3. 일본 선교
       </div>
 
-      <div class="section-box">
-        <div class="section-title">성경일독 주간 계획</div>
-        <table>{bible_rows}</table>
-      </div>
+      <div class="sec-head gold">{e(b['biblePlanTitle'])}</div>
+      <table class="t-clean">{bible_rows}</table>
 
-      <div class="section-box" style="flex-grow:1;">
-        <div class="section-title">중보기도 제목</div>
-        <ol class="prayer-list">{prayers_html}</ol>
-      </div>
+      <div class="sec-head">{e(b['prayerTitle'])}</div>
+      <ol class="prayer-box">{prayers_html}</ol>
 
-      <div class="bottom-quote">작은 일에 충성하는 자에게 큰일을 맡기십니다.</div>
+      <div class="sec-head gold">{e(comm['month'])} 예배 섬김 위원</div>
+      <table class="comm-table">
+        <thead><tr><th>구 분</th>{w_headers}</tr></thead>
+        <tbody>
+          {comm_rows}
+          <tr>
+            <th>헌금위원</th><td colspan="2">{e(comm['offering_officer'])}</td>
+            <th rowspan="2">청 소</th><td colspan="{max(1, len(weeks)-2)}" rowspan="2">토요일</td>
+          </tr>
+          <tr>
+            <th>안내위원</th><td colspan="2">{e(comm['usher'])}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="bottom-bar">작은 일에 충성하는 자에게 큰일을 맡기십니다.</div>
     </div>
   </div>
 </body>
@@ -690,15 +1050,11 @@ def collect_latest_hwpx(today: datetime.date) -> list[tuple[str, Path]]:
             dt = datetime.date.fromisoformat(date_str)
         except ValueError:
             continue
-        # 미래 날짜(아직 배포 전 주보)는 제외
         if dt > today:
             continue
-        # 같은 날짜 파일이 여러 개 있으면 더 최근에 수정된 파일 선택
         if date_str not in by_date or p.stat().st_mtime > by_date[date_str].stat().st_mtime:
             by_date[date_str] = p
-
-    sorted_items = sorted(by_date.items(), key=lambda x: x[0], reverse=True)
-    return sorted_items[:MAX_BULLETINS]
+    return sorted(by_date.items(), key=lambda x: x[0], reverse=True)[:MAX_BULLETINS]
 
 
 def classify_news_category(title: str, body: str) -> str:
@@ -711,7 +1067,6 @@ def classify_news_category(title: str, body: str) -> str:
 
 
 def build_news_from_latest_bulletin(latest: dict) -> list[dict]:
-    """최신 주보의 교회 소식 항목을 홈페이지 data/news.json 형식으로 변환한다. (헌금 관련 제외)"""
     news_entries = []
     date_str = latest["date"]
     display_date = latest["displayDate"]
@@ -719,10 +1074,7 @@ def build_news_from_latest_bulletin(latest: dict) -> list[dict]:
     for idx, item in enumerate(latest.get("newsItems", []), start=1):
         title = item.get("title", "").strip()
         body = item.get("body", "").strip()
-        if not title:
-            continue
-        # 헌금 관련 문구가 포함된 경우 제외
-        if "헌금" in title or "헌금" in body:
+        if not title or "헌금" in title or "헌금" in body:
             continue
         category = classify_news_category(title, body)
         summary = body if len(body) <= 95 else body[:92].rstrip() + "..."
@@ -737,7 +1089,6 @@ def build_news_from_latest_bulletin(latest: dict) -> list[dict]:
             "content": f"{body}\n\n※ {display_date} 주보({latest['volume']}) 교회 소식 안내입니다."
         })
 
-    # 생일 축하가 있으면 따뜻한 행사 소식으로 추가
     if latest.get("birthday"):
         bday = latest["birthday"].strip()
         news_entries.append({
@@ -750,7 +1101,6 @@ def build_news_from_latest_bulletin(latest: dict) -> list[dict]:
             "summary": f"{bday} 성도님의 생일을 온 교회가 함께 축하하고 축복합니다.",
             "content": f"이번 주 생일을 맞이하신 {bday} 성도님을 주님의 이름으로 진심으로 축하하고 축복합니다.\n하나님의 크신 은혜와 평강이 가정 위에 늘 충만하시기를 기도합니다."
         })
-
     return news_entries
 
 
@@ -762,6 +1112,13 @@ def main() -> None:
         print("변환할 주보(.hwpx) 파일을 찾지 못했습니다.")
         return
 
+    assets = {
+        "logo": img_to_data_uri(ASSETS_DIR / "image1.PNG"),
+        "youtube": img_to_data_uri(ASSETS_DIR / "image2.PNG"),
+        "pastor": img_to_data_uri(ASSETS_DIR / "image3.JPG"),
+        "motto": img_to_data_uri(ASSETS_DIR / "motto2027.png"),
+    }
+
     json_entries = []
     valid_pdf_names = set()
     latest_parsed = None
@@ -771,7 +1128,7 @@ def main() -> None:
         if idx == 0:
             latest_parsed = parsed
         pdf_path = BULLETINS_DIR / f"{date_str}.pdf"
-        html_str = render_bulletin_html(parsed)
+        html_str = render_bulletin_html(parsed, assets)
         html_to_pdf(browser, html_str, pdf_path)
         valid_pdf_names.add(pdf_path.name)
 
@@ -789,16 +1146,13 @@ def main() -> None:
         })
         print(f"[완료] {date_str} ({parsed['volume']}) - {parsed['sermonTitle']} -> {pdf_path.name}")
 
-    # 2027-01-03 같은 임시/미래 샘플 PDF 제거
     for old_pdf in BULLETINS_DIR.glob("*.pdf"):
         if old_pdf.name not in valid_pdf_names:
             old_pdf.unlink()
-            print(f"[정리] 미사용 주보 PDF 제거: {old_pdf.name}")
 
     DATA_FILE.write_text(json.dumps(json_entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[완료] {DATA_FILE} 업데이트 ({len(json_entries)}건)")
 
-    # 최신 주보 기준으로 교회 소식 게시판(data/news.json) 자동 동기화
     if latest_parsed:
         news_entries = build_news_from_latest_bulletin(latest_parsed)
         if news_entries:
