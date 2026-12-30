@@ -364,19 +364,21 @@ def build_story_column_html(b: dict, pastor_uri: str) -> str:
           </div>
         </div>
 
-        <div class="pastor-note-box">
-          <div class="pastor-note-text">
-            <p>※ <strong>12/21일부터 1/1일까지</strong>는 신년 교회 행정과 사무총회 준비로 평매묵을 쉽니다.</p>
-            <p>이 기간 동안 성경일독표를 중심으로 영성훈련을 계속하시기를 바랍니다. 특별히 성경일독에 힘써 주시기 바랍니다.</p>
-          </div>
-          <div class="pastor-pic">
-            <img src="{pastor_uri}" alt="김현성 목사" />
-            <span>김현성 목사 드림</span>
+        <div class="story-card story-card-gold" style="margin-top:0;">
+          <div class="pastor-closing-row">
+            <div class="pastor-closing-text">
+              <p>※ <strong>12/21일부터 1/1일까지</strong>는 신년 교회 행정과 사무총회 준비로 평매묵을 쉽니다.</p>
+              <p>이 기간 동안 성경일독표를 중심으로 영성훈련을 계속하시기를 바랍니다. 특별히 성경일독에 힘써 주시기 바랍니다.</p>
+            </div>
+            <div class="pastor-pic-card">
+              <img src="{pastor_uri}" alt="김현성 목사" />
+              <span>김현성 목사 드림</span>
+            </div>
           </div>
         </div>
         """
 
-    # 일반 목회 칼럼 (제목 + 본문 + 마지막 문단 옆 큰 캐리커처 배치)
+    # 일반 목회 칼럼 (모든 글은 흰색 바탕에 자연스럽게 연결, 캐리커처만 별도 칸)
     col_title = lines[0] if lines else "목포평화교회 이야기"
     col_body = lines[1:] if len(lines) > 1 else []
     if len(col_body) >= 2:
@@ -388,12 +390,14 @@ def build_story_column_html(b: dict, pastor_uri: str) -> str:
     return f"""
     <div class="story-card story-card-navy" style="flex-grow:1; display:flex; flex-direction:column;">
       <div class="story-card-title">{e(col_title)}</div>
-      <div class="column-body" style="flex-grow:1;">{main_paras}</div>
-      <div class="pastor-note-box" style="margin-top:6px;">
-        <div class="pastor-note-text">{last_para}</div>
-        <div class="pastor-pic">
-          <img src="{pastor_uri}" alt="김현성 목사" />
-          <span>김현성 목사 드림</span>
+      <div class="column-body" style="flex-grow:1;">
+        {main_paras}
+        <div class="pastor-closing-row">
+          <div class="pastor-closing-text">{last_para}</div>
+          <div class="pastor-pic-card">
+            <img src="{pastor_uri}" alt="김현성 목사" />
+            <span>김현성 목사 드림</span>
+          </div>
         </div>
       </div>
     </div>
@@ -584,39 +588,50 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     border-radius: 3px;
     font-size: 8.5pt;
   }}
-  .pastor-note-box {{
-    margin-top: 0;
+  .pastor-closing-row {{
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: #FFFFFF;
+  }}
+  .pastor-closing-text {{
+    flex: 1;
+    background: #FFFFFF;
+  }}
+  .pastor-closing-text p {{
+    font-size: 8.5pt;
+    line-height: 1.56;
+    color: #334155;
+    margin-bottom: 4px;
+  }}
+  .pastor-closing-text p:last-child {{ margin-bottom: 0; }}
+  .pastor-pic-card {{
+    width: 96px;
+    padding: 5px 5px 4px;
     border: 1px solid #E5D5B5;
     border-top: 2.5px solid #C6922B;
+    border-radius: 3px;
     background: #FCF9F2;
-    padding: 10px 10px;
-    display: flex;
-    gap: 9px;
-    align-items: center;
-  }}
-  .pastor-note-text {{ flex: 1; font-size: 8.5pt; line-height: 1.56; }}
-  .pastor-note-text p {{ margin-bottom: 5px; }}
-  .pastor-pic {{
-    width: 88px;
     text-align: center;
     flex-shrink: 0;
   }}
-  .pastor-pic img {{
+  .pastor-pic-card img {{
     width: 84px;
     height: 102px;
     object-fit: cover;
     border: 1px solid #E2E8F0;
     background: #FFFFFF;
     margin: 0 auto 3px;
+    display: block;
   }}
-  .pastor-pic span {{ font-size: 7.8pt; font-weight: 700; color: #1B2A4A; display: block; white-space: nowrap; }}
+  .pastor-pic-card span {{ font-size: 7.7pt; font-weight: 700; color: #1B2A4A; display: block; white-space: nowrap; }}
   .column-body {{
     display: flex;
     flex-direction: column;
-    justify-content: space-evenly;
+    justify-content: space-between;
     flex-grow: 1;
   }}
-  .column-body p {{ font-size: 8.4pt; line-height: 1.54; margin-bottom: 4.5px; color: #334155; }}
+  .column-body > p {{ font-size: 8.5pt; line-height: 1.56; margin-bottom: 4px; color: #334155; }}
   .pastor-sign-inline {{
     margin-top: 6px;
     padding-top: 6px;
