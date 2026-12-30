@@ -57,15 +57,22 @@ def img_to_data_uri(path: Path) -> str:
 
 
 def extract_all_lines(hwpx_path: Path) -> list[str]:
+    """HWPX의 각 문단(<hp:p>)에서 직속 <hp:run>/<hp:t>만 합쳐 단어 중간이 끊어지지 않게 추출한다."""
     with zipfile.ZipFile(hwpx_path, "r") as z:
         xml_bytes = z.read("Contents/section0.xml")
     root = ET.fromstring(xml_bytes)
     lines = []
-    for elem in root.iter():
-        if elem.tag.endswith("}t") and elem.text:
-            t = elem.text.strip()
-            if t:
-                lines.append(t)
+    for p in root.iter():
+        if p.tag.endswith("}p"):
+            parts = []
+            for child in p:
+                if child.tag.endswith("}run"):
+                    for sub in child:
+                        if sub.tag.endswith("}t") and sub.text:
+                            parts.append(sub.text)
+            joined = "".join(parts).strip()
+            if joined:
+                lines.append(joined)
     return lines
 
 
@@ -378,9 +385,15 @@ def build_story_column_html(b: dict, pastor_uri: str) -> str:
         </div>
         """
 
-    # 일반 목회 칼럼 (모든 글은 흰색 바탕에 자연스럽게 연결, 캐리커처만 별도 칸)
+    # 일반 목회 칼럼 (원본 HWPX에서 문장 중간에 줄바꿈된 경우 자동 연결 + 캐리커처만 별도 칸)
     col_title = lines[0] if lines else "목포평화교회 이야기"
-    col_body = lines[1:] if len(lines) > 1 else []
+    raw_body = lines[1:] if len(lines) > 1 else []
+    col_body = []
+    for p in raw_body:
+        if col_body and not re.search(r"[.?!\"”’)\]]$", col_body[-1]):
+            col_body[-1] = col_body[-1] + p
+        else:
+            col_body.append(p)
     if len(col_body) >= 2:
         main_paras = "".join(f"<p>{e(p)}</p>" for p in col_body[:-1])
         last_para = f"<p>{e(col_body[-1])}</p>"
@@ -408,10 +421,15 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     """2027.01.03 연습 PDF와 동일한 2페이지 A4 가로 3단 주보 HTML."""
     e = html.escape
 
-    # 헌금 표 행
+    # 헌금 표 행 (이름이 중간에서 절대 줄바꿈되지 않도록 각 이름을 nowrap 토큰으로 감쌈)
     offering_rows = ""
     for label, names in b["offerings"]:
-        offering_rows += f"<tr><th>{label}</th><td>{e(names)}</td></tr>"
+        tokens = [tok for tok in re.split(r"\s+", names.strip()) if tok]
+        if tokens:
+            names_html = " ".join(f'<span class="person-name">{e(tok)}</span>' for tok in tokens)
+        else:
+            names_html = ""
+        offering_rows += f"<tr><th>{label}</th><td>{names_html}</td></tr>"
     if not offering_rows:
         offering_rows = "<tr><th>주일헌금</th><td>감사함으로 드립니다.</td></tr>"
 
@@ -486,6 +504,8 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     font-size: 8.6pt;
     line-height: 1.44;
     background: #FFFFFF;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }}
   .page {{
     width: 100%;
@@ -646,9 +666,9 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
 
   /* 공통 테이블 (1월 3일 PDF의 깔끔한 수평선 스타일) */
   table {{ width: 100%; border-collapse: collapse; }}
-  .t-clean {{ border-top: 1.5px solid #1B2A4A; border-bottom: 1.5px solid #1B2A4A; font-size: 8pt; }}
+  .t-clean {{ border-top: 1.5px solid #1B2A4A; border-bottom: 1.5px solid #1B2A4A; font-size: 7.8pt; }}
   .t-clean th, .t-clean td {{
-    padding: 3.8px 5.5px;
+    padding: 2.8px 5px;
     border-bottom: 1px solid #E2E8F0;
     vertical-align: middle;
   }}
@@ -660,22 +680,32 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     white-space: nowrap;
   }}
   .t-offering {{ flex-grow: 1; }}
-  .t-offering th {{ width: 58px; border-right: 1px solid #E2E8F0; font-size: 7.8pt; }}
-  .t-offering td {{ font-size: 7.7pt; line-height: 1.42; color: #1E293B; }}
+  .t-offering th {{ width: 56px; border-right: 1px solid #E2E8F0; font-size: 7.6pt; }}
+  .t-offering td {{
+    font-size: 7.5pt;
+    line-height: 1.38;
+    color: #1E293B;
+    word-break: keep-all;
+  }}
+  .person-name {{
+    display: inline-block;
+    white-space: nowrap;
+    margin-right: 3.5px;
+  }}
 
   /* 주중/수요 기도회 2열 카드 */
   .pray-2col {{
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    margin: 2px 0;
+    margin: 1px 0;
   }}
   .pray-box {{
     border: 1px solid #CBD5E1;
     border-top: 2px solid #1B2A4A;
     background: #F8FAFC;
-    padding: 8px 9px;
-    font-size: 7.9pt;
+    padding: 6px 8px;
+    font-size: 7.7pt;
     text-align: center;
   }}
   .pray-box.gold {{ border-top-color: #C6922B; background: #FCF9F2; }}
@@ -729,7 +759,7 @@ def render_bulletin_html(b: dict, assets: dict) -> str:
     color: #CBD5E1;
   }}
   .worship-table tbody td {{
-    padding: 3.5px 6px;
+    padding: 2.8px 5px;
     text-align: center;
     border-bottom: 1px solid #E2E8F0;
     vertical-align: middle;
