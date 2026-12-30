@@ -134,9 +134,15 @@ button {
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+}
+
+.brand-logo-img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .brand-mark {
@@ -1416,6 +1422,22 @@ button {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.footer-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  background: #FFFFFF;
+  padding: 6px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.footer-logo-badge img {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
 .footer-denom {
   margin: 0 0 6px;
   color: #FDE68A;
@@ -1690,6 +1712,10 @@ button {
 
   .font-label {
     display: none;
+  }
+
+  .brand-logo-img {
+    height: 36px;
   }
 
   .sermon-spotlight,
