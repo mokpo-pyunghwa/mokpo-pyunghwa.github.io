@@ -131,6 +131,7 @@
   const pageViews = document.querySelectorAll('.page-view');
   const viewLinks = document.querySelectorAll('[data-view-link]');
   const meditationGridEl = document.getElementById('meditation-grid');
+  const recentSermonsGridEl = document.getElementById('recent-sermons-grid');
   const sermonPlayerWrapEl = document.getElementById('sermon-player-wrap');
   const sermonBadgeEl = document.getElementById('sermon-badge');
   const sermonDateEl = document.getElementById('sermon-date');
@@ -566,9 +567,9 @@
       }
     }
 
-    if (meditationGridEl) {
-      const items = Array.isArray(data.meditations) ? data.meditations : FALLBACK_VIDEOS.meditations;
-      meditationGridEl.innerHTML = items
+    function renderVideoCardGrid(container, items, defaultLabel) {
+      if (!container) return;
+      container.innerHTML = items
         .map((item) => {
           const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`;
           const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
@@ -580,7 +581,7 @@
               </a>
               <div class="meditation-card-body">
                 <div class="meditation-top">
-                  <span class="tag tag-soft">${escapeHtml(item.label || '5분 묵상')}</span>
+                  <span class="tag tag-soft">${escapeHtml(item.label || defaultLabel)}</span>
                   <span class="scripture-text">${escapeHtml(formatDate(item.date))}</span>
                 </div>
                 <h4 class="meditation-title">${escapeHtml(item.title)}</h4>
@@ -593,6 +594,15 @@
           `;
         })
         .join('');
+    }
+
+    if (recentSermonsGridEl && Array.isArray(data.recentSermons) && data.recentSermons.length) {
+      renderVideoCardGrid(recentSermonsGridEl, data.recentSermons, '주일 설교');
+    }
+
+    if (meditationGridEl) {
+      const items = Array.isArray(data.meditations) ? data.meditations : FALLBACK_VIDEOS.meditations;
+      renderVideoCardGrid(meditationGridEl, items, '5분 묵상');
     }
   }
 
