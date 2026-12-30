@@ -125,6 +125,11 @@
   const fontSizeToggleBtn = document.getElementById('font-size-toggle');
   const newsListEl = document.getElementById('news-list');
   const bulletinListEl = document.getElementById('bulletin-list');
+  const homeSermonCardEl = document.getElementById('home-sermon-card');
+  const homeBulletinCardEl = document.getElementById('home-bulletin-card');
+  const homeNewsListEl = document.getElementById('home-news-list');
+  const pageViews = document.querySelectorAll('.page-view');
+  const viewLinks = document.querySelectorAll('[data-view-link]');
   const meditationGridEl = document.getElementById('meditation-grid');
   const sermonPlayerWrapEl = document.getElementById('sermon-player-wrap');
   const sermonBadgeEl = document.getElementById('sermon-badge');
@@ -199,14 +204,56 @@
     });
   }
 
-  function initBottomNavActive() {
-    if (!bottomNavItems.length) return;
-    bottomNavItems.forEach((item) => {
-      item.addEventListener('click', () => {
-        bottomNavItems.forEach((n) => n.classList.remove('is-active'));
-        item.classList.add('is-active');
-      });
+  const VALID_VIEWS = ['home', 'sermon', 'bulletin', 'news', 'about', 'worship'];
+
+  function switchView(viewName, updateHash = true) {
+    const target = VALID_VIEWS.includes(viewName) ? viewName : 'home';
+
+    pageViews.forEach((el) => {
+      const isMatch = el.getAttribute('data-view') === target;
+      el.hidden = !isMatch;
+      el.classList.toggle('is-active', isMatch);
     });
+
+    viewLinks.forEach((link) => {
+      const isMatch = link.getAttribute('data-view-link') === target;
+      if (link.classList.contains('nav-link') || link.classList.contains('bottom-nav-item')) {
+        link.classList.toggle('is-active', isMatch);
+      }
+    });
+
+    if (mainNavEl && menuToggleBtn) {
+      mainNavEl.classList.remove('is-open');
+      menuToggleBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (updateHash && location.hash !== `#${target}`) {
+      history.pushState(null, '', `#${target}`);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function initViewRouter() {
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-view-link]');
+      if (!link) return;
+      e.preventDefault();
+      const target = link.getAttribute('data-view-link');
+      switchView(target, true);
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hashView = location.hash.replace('#', '');
+      switchView(hashView || 'home', false);
+    });
+
+    const initialHash = location.hash.replace('#', '');
+    switchView(initialHash || 'home', false);
+  }
+
+  function initBottomNavActive() {
+    // 뷰 라우터에서 활성 상태를 자동 동기화함
   }
 
   function initFontSizeToggle() {
@@ -273,6 +320,30 @@
         if (found) openNewsModal(found);
       });
     });
+
+    // 홈 화면 최근 소식 3개 요약 렌더링
+    if (homeNewsListEl) {
+      const topNews = allNews.slice(0, 3);
+      homeNewsListEl.innerHTML = topNews
+        .map((item) => `
+          <button type="button" class="home-news-row" data-news-id="${escapeHtml(item.id)}">
+            <span class="home-news-left">
+              <span class="tag tag-${escapeHtml(item.category)}">${escapeHtml(item.category)}</span>
+              <span class="home-news-title">${escapeHtml(item.title)}</span>
+            </span>
+            <span class="news-date">${escapeHtml(formatDate(item.date))}</span>
+          </button>
+        `)
+        .join('');
+
+      homeNewsListEl.querySelectorAll('.home-news-row').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-news-id');
+          const found = allNews.find((n) => n.id === id);
+          if (found) openNewsModal(found);
+        });
+      });
+    }
   }
 
   function openNewsModal(item) {
@@ -368,6 +439,29 @@
         `;
       })
       .join('');
+
+    // 홈 화면 이번 주 주보 1개 요약 렌더링
+    if (homeBulletinCardEl && bulletins[0]) {
+      const latest = bulletins[0];
+      const dlName = `목포평화교회_주보_${latest.date || 'bulletin'}.pdf`;
+      homeBulletinCardEl.innerHTML = `
+        <div class="bulletin-card is-latest">
+          <div class="bulletin-top">
+            <span class="tag tag-gold">이번 주 주보</span>
+            <span class="bulletin-volume">${escapeHtml(latest.volume)}</span>
+          </div>
+          <h3 class="bulletin-date">${escapeHtml(latest.displayDate || formatDate(latest.date))}</h3>
+          <p class="bulletin-sermon">
+            <strong>${escapeHtml(latest.sermonTitle)}</strong><br />
+            <span>${escapeHtml(latest.scripture)} · ${escapeHtml(latest.preacher || '김현성 담임목사')}</span>
+          </p>
+          <div class="bulletin-actions">
+            <a href="${escapeHtml(latest.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">주보 바로보기</a>
+            <a href="${escapeHtml(latest.pdfUrl)}" download="${escapeHtml(dlName)}" class="btn btn-soft btn-sm">PDF 저장</a>
+          </div>
+        </div>
+      `;
+    }
   }
 
   function initAddressCopy() {
@@ -434,6 +528,41 @@
             ></iframe>
           `;
         });
+      }
+
+      // 홈 화면 최신 설교 카드 렌더링
+      if (homeSermonCardEl) {
+        homeSermonCardEl.innerHTML = `
+          <div class="sermon-player-wrap" id="home-sermon-player">
+            <button type="button" class="sermon-thumb-btn" aria-label="${escapeHtml(sermon.title)} 바로 재생">
+              <img src="${thumbUrl}" alt="${escapeHtml(sermon.title)} 썸네일" loading="lazy" />
+              <div class="sermon-thumb-overlay">
+                <span class="play-circle" aria-hidden="true">▶</span>
+                <span class="thumb-caption">바로 재생하기</span>
+              </div>
+            </button>
+          </div>
+          <h3 class="home-sermon-title">${escapeHtml(sermon.title)}</h3>
+          <p class="home-sermon-meta">${escapeHtml(sermon.date || '')} · ${escapeHtml(sermon.scripture || '')}</p>
+          <div class="btn-row">
+            <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">유튜브에서 보기 ↗</a>
+            <a href="#sermon" data-view-link="sermon" class="btn btn-soft btn-sm">평매묵 5분 묵상 보기</a>
+          </div>
+        `;
+        const homePlayBtn = homeSermonCardEl.querySelector('.sermon-thumb-btn');
+        const homePlayerBox = document.getElementById('home-sermon-player');
+        if (homePlayBtn && homePlayerBox) {
+          homePlayBtn.addEventListener('click', () => {
+            homePlayerBox.innerHTML = `
+              <iframe
+                src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0"
+                title="${escapeHtml(sermon.title)}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            `;
+          });
+        }
       }
     }
 
@@ -528,7 +657,7 @@
   async function init() {
     initHeaderScroll();
     initMobileMenu();
-    initBottomNavActive();
+    initViewRouter();
     initFontSizeToggle();
     initNewsModal();
     initNewsFilters();

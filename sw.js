@@ -1,5 +1,5 @@
 // 목포평화교회 PWA 서비스 워커 (Network-First: 항상 최신 주보·소식 반영)
-const CACHE_NAME = 'mokpo-pyunghwa-v1';
+const CACHE_NAME = 'mokpo-pyunghwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -103,6 +103,150 @@ button {
   padding: 0 22px;
 }
 
+.narrow-container {
+  max-width: 860px;
+}
+
+/* ==========================================================================
+   페이지 전환 뷰 (짧은 홈 + 메뉴별 단독 화면)
+   ========================================================================== */
+.page-view {
+  animation: viewFadeIn 0.22s ease;
+}
+
+.page-view[hidden] {
+  display: none;
+}
+
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-banner {
+  padding: calc(var(--header-height) + 42px) 0 38px;
+  background: linear-gradient(135deg, #F8F7F4 0%, #EDF3F9 100%);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.page-banner-title {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  color: var(--navy-dark);
+  line-height: 1.3;
+}
+
+.page-banner-desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+/* 홈 핵심 요약 2단 대시보드 */
+.home-summary-section {
+  padding: 46px 0 64px;
+}
+
+.home-summary-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.summary-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.summary-panel {
+  padding: 26px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-white);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-panel-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.summary-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  color: var(--navy-dark);
+}
+
+.home-sermon-title {
+  margin: 14px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--navy-dark);
+  line-height: 1.38;
+}
+
+.home-sermon-meta {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.home-news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-news-row {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-ivory);
+  border: 1px solid transparent;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.home-news-row:hover {
+  background: var(--bg-white);
+  border-color: var(--gold-border);
+}
+
+.home-news-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-news-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--navy-dark);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-bar-center {
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
 /* ==========================================================================
    상단 화이트 헤더
    ========================================================================== */
@@ -198,8 +342,24 @@ button {
 }
 
 .nav-link:hover,
-.nav-link:focus-visible {
+.nav-link:focus-visible,
+.nav-link.is-active {
   color: var(--navy);
+}
+
+.nav-link.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: var(--gold);
+}
+
+.nav-link {
+  position: relative;
 }
 
 .header-actions {
@@ -409,8 +569,8 @@ button {
    ========================================================================== */
 .hero-section {
   position: relative;
-  min-height: 600px;
-  padding: calc(var(--header-height) + 68px) 0 112px;
+  min-height: 500px;
+  padding: calc(var(--header-height) + 52px) 0 96px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -1660,6 +1820,7 @@ button {
 
   .sermon-spotlight,
   .board-layout,
+  .home-summary-grid,
   .card-grid-3,
   .location-grid,
   .footer-inner {

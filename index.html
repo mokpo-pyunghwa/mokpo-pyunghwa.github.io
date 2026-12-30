@@ -24,17 +24,18 @@
   <!-- 상단 화이트 고정 헤더 -->
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a href="#hero" class="brand" aria-label="목포평화교회 홈으로 이동">
+      <a href="#home" class="brand" data-view-link="home" aria-label="목포평화교회 홈으로 이동">
         <img src="images/church-logo.png" alt="기독교대한성결교회 목포평화교회" class="brand-logo-img" />
       </a>
 
       <nav class="main-nav" id="main-nav" aria-label="주요 메뉴">
         <ul class="nav-list">
-          <li><a href="#sermon-spotlight" class="nav-link">주일설교</a></li>
-          <li><a href="#daily-meditation" class="nav-link">평매묵</a></li>
-          <li><a href="#news-bulletin" class="nav-link">교회소식 · 주보</a></li>
-          <li><a href="#about" class="nav-link">교회소개 · 비전</a></li>
-          <li><a href="#worship" class="nav-link">예배 · 오시는 길</a></li>
+          <li><a href="#home" class="nav-link is-active" data-view-link="home">홈</a></li>
+          <li><a href="#sermon" class="nav-link" data-view-link="sermon">설교·평매묵</a></li>
+          <li><a href="#bulletin" class="nav-link" data-view-link="bulletin">주보</a></li>
+          <li><a href="#news" class="nav-link" data-view-link="news">교회소식</a></li>
+          <li><a href="#about" class="nav-link" data-view-link="about">교회소개</a></li>
+          <li><a href="#worship" class="nav-link" data-view-link="worship">예배·오시는 길</a></li>
         </ul>
       </nav>
 
@@ -57,416 +58,461 @@
   </header>
 
   <main id="main-content">
-    <!-- 1. 밝고 환한 메인 히어로 섹션 -->
-    <section class="hero-section" id="hero">
-      <div class="hero-bg" style="background-image: url('images/hero-bright.png');" role="img" aria-label="따뜻한 아침 햇살이 스며드는 평화로운 초록 숲길과 들판"></div>
-      <div class="hero-overlay"></div>
+    <!-- ================================================================
+         VIEW 1: 홈 화면 (짧고 깔끔한 핵심 요약 대시보드)
+         ================================================================ -->
+    <div class="page-view is-active" id="view-home" data-view="home">
+      <section class="hero-section">
+        <div class="hero-bg" style="background-image: url('images/hero-bright.png');" role="img" aria-label="따뜻한 아침 햇살이 스며드는 평화로운 초록 숲길과 들판"></div>
+        <div class="hero-overlay"></div>
 
-      <div class="container hero-content">
-        <div class="hero-badges">
-          <span class="hero-pill">기독교대한성결교회</span>
-          <span class="hero-pill hero-pill-soft">1977년 10월 7일 창립</span>
+        <div class="container hero-content">
+          <div class="hero-badges">
+            <span class="hero-pill">기독교대한성결교회</span>
+            <span class="hero-pill hero-pill-soft">1977년 10월 7일 창립</span>
+          </div>
+
+          <h1 class="hero-title">
+            기쁨·나눔·회복이 있는<br />
+            <span class="hero-title-accent">목포평화교회</span>
+          </h1>
+
+          <p class="hero-quote">“기대하고 예배드리면 기대 이상으로 부어주신다.”</p>
+
+          <div class="hero-motto-strip" aria-label="2027년 교회 표어">
+            <span class="motto-badge">2027 표어</span>
+            <strong class="motto-phrase">성령충만! 은혜충만!</strong>
+          </div>
+
+          <div class="hero-cta-group">
+            <a href="#bulletin" data-view-link="bulletin" class="btn btn-primary btn-lg">
+              <span>이번 주 주보 보기</span>
+            </a>
+            <a href="#sermon" data-view-link="sermon" class="btn btn-white btn-lg">
+              <span>주일설교 · 평매묵 듣기</span>
+            </a>
+          </div>
         </div>
+      </section>
 
-        <h1 class="hero-title">
-          기쁨·나눔·회복이 있는<br />
-          <span class="hero-title-accent">목포평화교회</span>
-        </h1>
+      <!-- 원터치 퀵메뉴 4개 -->
+      <section class="quick-bar-section" aria-label="자주 찾는 메뉴">
+        <div class="container">
+          <div class="quick-grid">
+            <a href="#bulletin" data-view-link="bulletin" class="quick-card">
+              <span class="quick-icon quick-icon-gold" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              </span>
+              <span class="quick-text">
+                <strong>이번 주 주보</strong>
+                <span>PDF 바로보기 · 저장</span>
+              </span>
+            </a>
 
-        <p class="hero-quote">
-          “기대하고 예배드리면 기대 이상으로 부어주신다.”
-        </p>
+            <a href="#sermon" data-view-link="sermon" class="quick-card">
+              <span class="quick-icon quick-icon-navy" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </span>
+              <span class="quick-text">
+                <strong>주일설교 · 평매묵</strong>
+                <span>주일말씀 · 5분 묵상</span>
+              </span>
+            </a>
 
-        <div class="hero-motto-strip" aria-label="2027년 교회 표어">
-          <span class="motto-badge">2027 표어</span>
-          <strong class="motto-phrase">성령충만! 은혜충만!</strong>
+            <a href="#about" data-view-link="about" class="quick-card">
+              <span class="quick-icon quick-icon-sage" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              </span>
+              <span class="quick-text">
+                <strong>교회소개 · 비전</strong>
+                <span>2027 표어 · 인사말</span>
+              </span>
+            </a>
+
+            <a href="#worship" data-view-link="worship" class="quick-card">
+              <span class="quick-icon quick-icon-warm" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <span class="quick-text">
+                <strong>예배 · 오시는 길</strong>
+                <span>주일 11:00 · 용당로 17</span>
+              </span>
+            </a>
+          </div>
         </div>
+      </section>
 
-        <div class="hero-cta-group">
-          <a href="#bulletin-section" class="btn btn-primary btn-lg">
-            <span>이번 주 주보 보기</span>
-          </a>
-          <a href="https://www.youtube.com/@%ED%8F%89%EB%A7%A4%EB%AC%B5" target="_blank" rel="noopener noreferrer" class="btn btn-white btn-lg">
-            <span>오늘의 평매묵 듣기 ↗</span>
-          </a>
+      <!-- 홈 핵심 요약 (최신 설교 1개 + 이번 주 주보 1개 + 최신 소식 3개) -->
+      <section class="section section-ivory home-summary-section">
+        <div class="container">
+          <div class="home-summary-grid">
+            <!-- 왼쪽: 최신 주일 설교 요약 -->
+            <div class="summary-panel">
+              <div class="summary-panel-head">
+                <div>
+                  <p class="section-kicker">LATEST SERMON</p>
+                  <h2 class="summary-title">최신 주일 설교</h2>
+                </div>
+                <a href="#sermon" data-view-link="sermon" class="text-link">설교·평매묵 전체 →</a>
+              </div>
+              <div id="home-sermon-card">
+                <p class="loading-text">최신 설교를 불러오는 중입니다...</p>
+              </div>
+            </div>
+
+            <!-- 오른쪽: 이번 주 주보 & 최신 소식 요약 -->
+            <div class="summary-stack">
+              <div class="summary-panel">
+                <div class="summary-panel-head">
+                  <div>
+                    <p class="section-kicker">THIS WEEK</p>
+                    <h2 class="summary-title">이번 주 주보</h2>
+                  </div>
+                  <a href="#bulletin" data-view-link="bulletin" class="text-link">지난 주보 →</a>
+                </div>
+                <div id="home-bulletin-card">
+                  <p class="loading-text">주보를 불러오는 중입니다...</p>
+                </div>
+              </div>
+
+              <div class="summary-panel">
+                <div class="summary-panel-head">
+                  <div>
+                    <p class="section-kicker">CHURCH NEWS</p>
+                    <h2 class="summary-title">최근 교회 소식</h2>
+                  </div>
+                  <a href="#news" data-view-link="news" class="text-link">소식 전체 →</a>
+                </div>
+                <div class="home-news-list" id="home-news-list">
+                  <p class="loading-text">교회 소식을 불러오는 중입니다...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         VIEW 2: 주일설교 · 평매묵 단독 화면
+         ================================================================ -->
+    <div class="page-view" id="view-sermon" data-view="sermon" hidden>
+      <div class="page-banner">
+        <div class="container">
+          <p class="section-kicker">SERMON &amp; DAILY MEDITATION</p>
+          <h1 class="page-banner-title">주일 설교 &amp; 평매묵</h1>
+          <p class="page-banner-desc">주일 강단의 말씀과 매일 5분, 하루를 여는 ‘평매묵(평화매일묵상)’을 나눕니다.</p>
         </div>
       </div>
-    </section>
 
-    <!-- 2. 모바일·PC 원터치 퀵메뉴 바 (중형교회 핵심 동선) -->
-    <section class="quick-bar-section" aria-label="자주 찾는 메뉴">
-      <div class="container">
-        <div class="quick-grid">
-          <a href="#bulletin-section" class="quick-card">
-            <span class="quick-icon quick-icon-gold" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-            </span>
-            <span class="quick-text">
-              <strong>이번 주 주보</strong>
-              <span>PDF 바로보기 · 저장</span>
-            </span>
-          </a>
-
-          <a href="#meditation" class="quick-card">
-            <span class="quick-icon quick-icon-navy" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            </span>
-            <span class="quick-text">
-              <strong>주일설교 · 평매묵</strong>
-              <span>주일말씀 · 5분 묵상</span>
-            </span>
-          </a>
-
-          <a href="#worship-times" class="quick-card">
-            <span class="quick-icon quick-icon-sage" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </span>
-            <span class="quick-text">
-              <strong>예배 시간 안내</strong>
-              <span>주일 오전 11:00</span>
-            </span>
-          </a>
-
-          <a href="#location" class="quick-card">
-            <span class="quick-icon quick-icon-warm" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            </span>
-            <span class="quick-text">
-              <strong>오시는 길 · 문의</strong>
-              <span>목포시 용당로 17</span>
-            </span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 최신 주일 설교 & 평매묵(평화매일묵상) -->
-    <section class="section section-white" id="meditation">
-      <div class="container">
-        <div class="section-header-split">
-          <div>
-            <p class="section-kicker">SERMON &amp; DAILY MEDITATION</p>
-            <h2 class="section-title">주일 설교 &amp; 평매묵</h2>
-            <p class="section-desc">주일 강단의 말씀과 매일 5분, 하루를 여는 ‘평매묵(평화매일묵상)’을 함께 나눕니다.</p>
-          </div>
-          <a href="https://www.youtube.com/@%ED%8F%89%EB%A7%A4%EB%AC%B5" target="_blank" rel="noopener noreferrer" class="btn btn-outline-navy">
-            <span>평매묵 유튜브 채널 ↗</span>
-          </a>
-        </div>
-
-        <!-- 최신 주일 설교 2단 카드 (실제 유튜브 바로 재생 + 직접 연결) -->
-        <article class="sermon-spotlight" id="sermon-spotlight">
-          <div class="sermon-player-wrap" id="sermon-player-wrap" data-video-id="DaNt-KkZVqc">
-            <button type="button" class="sermon-thumb-btn" id="sermon-play-btn" aria-label="하나님은 왜 5M 앞만 비추실까? 설교 영상 바로 재생">
-              <img src="https://i.ytimg.com/vi/DaNt-KkZVqc/hqdefault.jpg" alt="하나님은 왜 5M 앞만 비추실까? 설교 영상 썸네일" loading="lazy" />
-              <div class="sermon-thumb-overlay">
-                <span class="play-circle" aria-hidden="true">▶</span>
-                <span class="thumb-caption">홈페이지에서 바로 재생하기</span>
-              </div>
-            </button>
-          </div>
-
-          <div class="sermon-info">
-            <div class="meta-row">
-              <span class="tag tag-gold" id="sermon-badge">최신 주일 설교</span>
-              <span class="meta-date" id="sermon-date">2026년 12월 27일 송년주일예배</span>
-            </div>
-            <h3 class="sermon-title" id="sermon-title">하나님은 왜 5M 앞만 비추실까?</h3>
-            <p class="sermon-scripture" id="sermon-scripture">요한복음 1:5, 9 / 시편 119:105 · 김현성 담임목사</p>
-            <p class="sermon-excerpt" id="sermon-excerpt">
-              “주의 말씀은 내 발에 등이요 내 길에 빛이니이다.”<br />
-              먼 미래 전체가 보이지 않아 두려울 때에도, 하나님은 오늘 우리가 한 걸음 내딛기에 충분한 빛을
-              말씀으로 비추어 주십니다. 새해의 첫걸음을 주님의 빛에 의지해 걸어가는 은혜를 나눕니다.
-            </p>
-            <div class="btn-row">
-              <a href="https://www.youtube.com/watch?v=DaNt-KkZVqc" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="sermon-youtube-link">
-                <span>유튜브에서 바로 보기 ↗</span>
-              </a>
-              <a href="#bulletin-section" class="btn btn-soft">
-                <span>주보 함께 보기</span>
-              </a>
-            </div>
-          </div>
-        </article>
-
-        <!-- 평매묵 대표 5분 묵상 (data/videos.json 자동 연동) -->
-        <div class="sub-header-row" id="daily-meditation">
-          <h3 class="sub-title">평매묵 (평화매일묵상) 최신 5분 묵상</h3>
-          <a href="https://www.youtube.com/@%ED%8F%89%EB%A7%A4%EB%AC%B5" target="_blank" rel="noopener noreferrer" class="text-link">
-            전체 영상 보기 →
-          </a>
-        </div>
-
-        <div class="card-grid card-grid-3" id="meditation-grid" aria-live="polite">
-          <p class="loading-text">평매묵 영상을 불러오는 중입니다...</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 교회 소식 & 주간 주보 (JSON 자동 연동) -->
-    <section class="section section-ivory" id="news-bulletin">
-      <div class="container">
-        <div class="board-layout">
-          <!-- 왼쪽: 교회 소식 -->
-          <div class="board-panel" id="news-section">
-            <div class="panel-header">
-              <div>
-                <p class="section-kicker">CHURCH NEWS</p>
-                <h2 class="panel-title">교회 소식</h2>
-              </div>
-              <div class="filter-bar" role="tablist" aria-label="교회 소식 분류">
-                <button type="button" class="filter-btn is-active" data-category="전체" role="tab" aria-selected="true">전체</button>
-                <button type="button" class="filter-btn" data-category="공지" role="tab" aria-selected="false">공지</button>
-                <button type="button" class="filter-btn" data-category="기도회" role="tab" aria-selected="false">기도회</button>
-                <button type="button" class="filter-btn" data-category="행사" role="tab" aria-selected="false">행사</button>
-              </div>
-            </div>
-
-            <div class="news-list" id="news-list" aria-live="polite">
-              <p class="loading-text">교회 소식을 불러오는 중입니다...</p>
-            </div>
-          </div>
-
-          <!-- 오른쪽: 주간 주보 -->
-          <div class="board-panel" id="bulletin-section">
-            <div class="panel-header">
-              <div>
-                <p class="section-kicker">WEEKLY BULLETIN</p>
-                <h2 class="panel-title">주간 주보</h2>
-              </div>
-              <span class="panel-hint">모바일·PC 바로 열람 및 PDF 저장</span>
-            </div>
-
-            <div class="bulletin-list" id="bulletin-list" aria-live="polite">
-              <p class="loading-text">주보 목록을 불러오는 중입니다...</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. 교회 소개 · 2027년 비전 · 선교 -->
-    <section class="section section-white" id="about">
-      <div class="container">
-        <div class="section-header-center">
-          <p class="section-kicker">ABOUT &amp; 2027 VISION</p>
-          <h2 class="section-title">기쁨·나눔·회복이 있는 공동체</h2>
-          <p class="section-desc">
-            1977년 10월 7일 창립된 기독교대한성결교회 목포평화교회는 지난 반세기 동안
-            말씀과 기도 위에 굳게 서서 목포 지역과 열방을 섬겨온 건강한 교회입니다.
-          </p>
-        </div>
-
-        <!-- 2027년 표어 & 3대 실천 방향 -->
-        <div class="vision-box">
-          <div class="vision-box-top">
-            <span class="tag tag-gold">2027년 교회 표어</span>
-            <h3 class="vision-box-title">성령충만! 은혜충만!</h3>
-            <p class="vision-box-sub">말씀으로 깊어지고, 성령으로 새로워지며, 세상에 복음의 빛을 비추는 한 해</p>
-          </div>
-
-          <div class="card-grid card-grid-3 vision-cards">
-            <article class="vision-card">
-              <span class="vision-num">01</span>
-              <h4 class="vision-card-title">말씀과 기도로<br />채우는 영성</h4>
-              <p class="vision-card-desc">
-                매일의 평매묵(평화매일묵상)과 기도의 자리에서 하나님의 음성을 듣고 깊은 영성의 뿌리를 내립니다.
-              </p>
-            </article>
-
-            <article class="vision-card">
-              <span class="vision-num">02</span>
-              <h4 class="vision-card-title">성령의 열매를<br />맺는 인격</h4>
-              <p class="vision-card-desc">
-                사랑과 희락, 화평의 성령의 열매가 가정과 교회, 일터의 모든 관계 속에 자연스럽게 흘러갑니다.
-              </p>
-            </article>
-
-            <article class="vision-card">
-              <span class="vision-num">03</span>
-              <h4 class="vision-card-title">권능으로<br />증인되는 사명</h4>
-              <p class="vision-card-desc">
-                성령의 능력을 힘입어 이웃에게 기쁨과 회복을 나누고 국내외 선교지를 품는 증인으로 살아갑니다.
-              </p>
-            </article>
-          </div>
-        </div>
-
-        <!-- 담임목사 인사말 & 섬기는 분들 -->
-        <div class="greeting-card">
-          <div class="greeting-content">
-            <p class="section-kicker">PASTOR’S GREETING</p>
-            <h3 class="greeting-quote">“기대하고 예배드리면, 하나님은 기대 이상으로 부어주십니다.”</h3>
-            <div class="greeting-body">
-              <p>
-                목포평화교회 홈페이지를 찾아주신 모든 성도님과 이웃 여러분을 주님의 이름으로 환영하고 축복합니다.
-              </p>
-              <p>
-                1977년 10월 7일 하나님의 은혜로 세워진 목포평화교회는 기쁨과 나눔, 그리고 영혼의 참된 회복이 있는
-                따뜻한 믿음의 공동체입니다. 분주한 일상 속에서도 매일 5분, 말씀 앞에 머무는 ‘평매묵(평화매일묵상)’을 통해
-                성도님들의 하루가 하나님의 평강으로 채워지기를 소망합니다.
-              </p>
-              <p>
-                2027년 한 해도 ‘성령충만! 은혜충만!’의 표어 아래 말씀과 기도로 영성을 채우고,
-                성령의 열매를 맺으며, 복음의 증인으로 함께 걸어가기를 기도합니다.
-              </p>
-            </div>
-            <div class="minister-row">
-              <div class="minister-item">
-                <span class="minister-role">담임목사</span>
-                <strong class="minister-name">김현성 목사</strong>
-              </div>
-              <span class="minister-sep" aria-hidden="true"></span>
-              <div class="minister-item">
-                <span class="minister-role">원로목사</span>
-                <strong class="minister-name">김신배 목사</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 후원 선교지 -->
-        <div class="mission-section">
-          <div class="sub-header-row">
-            <div>
-              <p class="section-kicker">MISSIONS</p>
-              <h3 class="sub-title">함께 기도하고 후원하는 선교지</h3>
-            </div>
-          </div>
-
-          <div class="card-grid card-grid-3">
-            <article class="mission-card">
-              <span class="tag tag-soft">국내 선교</span>
-              <h4 class="mission-title">유동교회</h4>
-              <p class="mission-desc">지역 복음화와 건강한 교회 공동체 세움을 위해 기도로 함께 동역하고 있습니다.</p>
-            </article>
-
-            <article class="mission-card">
-              <span class="tag tag-soft">해외 선교</span>
-              <h4 class="mission-title">호주 원주민 선교</h4>
-              <p class="mission-desc">호주 현지 원주민 영혼들에게 그리스도의 사랑과 회복의 복음을 전하는 사역을 후원합니다.</p>
-            </article>
-
-            <article class="mission-card">
-              <span class="tag tag-soft">해외 선교</span>
-              <h4 class="mission-title">일본 선교</h4>
-              <p class="mission-desc">일본 현지의 복음 전파와 지역 교회 세움을 위해 기도와 사랑으로 동참하고 있습니다.</p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. 예배 안내 및 오시는 길 -->
-    <section class="section section-slate" id="worship">
-      <div class="container">
-        <div class="section-header-center">
-          <p class="section-kicker">WORSHIP &amp; LOCATION</p>
-          <h2 class="section-title">예배 안내 및 오시는 길</h2>
-          <p class="section-desc">처음 오시는 분도 편안하게 예배드리실 수 있도록 따뜻하게 맞이합니다.</p>
-        </div>
-
-        <!-- 예배 시간표 카드 (상단 시네마틱 예배당 배너 포인트) -->
-        <div class="worship-card" id="worship-times">
-          <div class="worship-banner" style="background-image: url('images/worship-bg.png');" role="img" aria-label="따뜻한 햇살이 비추는 평화로운 초록 들판 풍경">
-            <div class="worship-banner-overlay">
-              <p class="worship-banner-kicker">WORSHIP SCHEDULE</p>
-              <h3 class="worship-banner-title">예배 및 기도회 시간 안내</h3>
-            </div>
-          </div>
-
-          <div class="worship-table-wrap">
-            <table class="worship-table">
-              <thead>
-                <tr>
-                  <th scope="col">예배 및 모임</th>
-                  <th scope="col">시간</th>
-                  <th scope="col">장소</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="is-main-worship">
-                  <td data-label="예배"><strong>주일예배</strong></td>
-                  <td data-label="시간"><strong>주일 오전 11:00</strong></td>
-                  <td data-label="장소">본당</td>
-                </tr>
-                <tr>
-                  <td data-label="예배"><strong>주일찬양예배 (찬양기도회)</strong></td>
-                  <td data-label="시간">주일 오후 2:20</td>
-                  <td data-label="장소">본당</td>
-                </tr>
-                <tr>
-                  <td data-label="예배"><strong>유초등부 / 중·고·청년부</strong></td>
-                  <td data-label="시간">주일 오전 11:00</td>
-                  <td data-label="장소">교육관</td>
-                </tr>
-                <tr>
-                  <td data-label="예배"><strong>수요기도회 (기도합주회)</strong></td>
-                  <td data-label="시간">수요일 오후 7:30</td>
-                  <td data-label="장소">본당</td>
-                </tr>
-                <tr>
-                  <td data-label="예배"><strong>주중기도회</strong></td>
-                  <td data-label="시간">월~금 새벽 6:00 ~ 밤 10:00</td>
-                  <td data-label="장소">본당 및 가정</td>
-                </tr>
-                <tr>
-                  <td data-label="예배"><strong>특별새벽기도회</strong></td>
-                  <td data-label="시간">연중 2회 (신년 등)</td>
-                  <td data-label="장소">본당</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 오시는 길 & 전화 문의 -->
-        <div class="location-grid" id="location">
-          <div class="location-card">
-            <p class="section-kicker">LOCATION</p>
-            <h3 class="location-title">오시는 길</h3>
-            <p class="address-main">전남 목포시 용당로 17 (산정동) 58744</p>
-            <p class="address-sub">기독교대한성결교회 목포평화교회</p>
-
-            <div class="map-actions">
-              <a href="https://map.naver.com/p/search/%EC%A0%84%EB%82%A8%20%EB%AA%A9%ED%8F%AC%EC%8B%9C%20%EC%9A%A9%EB%8B%B9%EB%A1%9C%2017" target="_blank" rel="noopener noreferrer" class="btn btn-naver">
-                네이버 지도 ↗
-              </a>
-              <a href="https://map.kakao.com/link/search/%EC%A0%84%EB%82%A8%20%EB%AA%A9%ED%8F%AC%EC%8B%9C%20%EC%9A%A9%EB%8B%B9%EB%A1%9C%2017" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">
-                카카오맵 ↗
-              </a>
-              <button type="button" class="btn btn-soft" id="copy-address-btn">
-                주소 복사
+      <section class="section section-white">
+        <div class="container">
+          <!-- 최신 주일 설교 2단 카드 -->
+          <article class="sermon-spotlight" id="sermon-spotlight">
+            <div class="sermon-player-wrap" id="sermon-player-wrap" data-video-id="DaNt-KkZVqc">
+              <button type="button" class="sermon-thumb-btn" aria-label="최신 주일 설교 바로 재생">
+                <img src="https://i.ytimg.com/vi/DaNt-KkZVqc/hqdefault.jpg" alt="하나님은 왜 5M 앞만 비추실까? 썸네일" loading="lazy" />
+                <div class="sermon-thumb-overlay">
+                  <span class="play-circle" aria-hidden="true">▶</span>
+                  <span class="thumb-caption">홈페이지에서 바로 재생하기</span>
+                </div>
               </button>
             </div>
+
+            <div class="sermon-info">
+              <div class="meta-row">
+                <span class="tag tag-gold" id="sermon-badge">최신 주일 설교</span>
+                <span class="meta-date" id="sermon-date">2026년 12월 27일 송년주일예배</span>
+              </div>
+              <h2 class="sermon-title" id="sermon-title">하나님은 왜 5M 앞만 비추실까?</h2>
+              <p class="sermon-scripture" id="sermon-scripture">요한복음 1:5, 9 / 시편 119:105 · 김현성 담임목사</p>
+              <p class="sermon-excerpt" id="sermon-excerpt"></p>
+              <div class="btn-row">
+                <a href="https://www.youtube.com/watch?v=DaNt-KkZVqc" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="sermon-youtube-link">
+                  <span>유튜브에서 바로 보기 ↗</span>
+                </a>
+                <a href="#bulletin" data-view-link="bulletin" class="btn btn-soft">
+                  <span>주보 함께 보기</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 평매묵 최신 5분 묵상 -->
+          <div class="sub-header-row" id="daily-meditation">
+            <h2 class="sub-title">평매묵 (평화매일묵상) 최신 5분 묵상</h2>
+            <a href="https://www.youtube.com/@%ED%8F%89%EB%A7%A4%EB%AC%B5" target="_blank" rel="noopener noreferrer" class="btn btn-outline-navy btn-sm">
+              <span>평매묵 유튜브 채널 ↗</span>
+            </a>
           </div>
 
-          <div class="location-card">
-            <p class="section-kicker">CONTACT</p>
-            <h3 class="location-title">전화 문의</h3>
-            <p class="address-sub">스마트폰에서 번호를 누르시면 바로 전화로 연결됩니다.</p>
+          <div class="card-grid card-grid-3" id="meditation-grid" aria-live="polite">
+            <p class="loading-text">평매묵 영상을 불러오는 중입니다...</p>
+          </div>
+        </div>
+      </section>
+    </div>
 
-            <div class="phone-stack">
-              <a href="tel:061-244-9128" class="phone-row">
-                <div>
-                  <span class="phone-label">교회 전화</span>
-                  <strong class="phone-num">061-244-9128</strong>
-                </div>
-                <span class="phone-cta">전화 걸기 →</span>
-              </a>
+    <!-- ================================================================
+         VIEW 3: 주간 주보 단독 화면
+         ================================================================ -->
+    <div class="page-view" id="view-bulletin" data-view="bulletin" hidden>
+      <div class="page-banner">
+        <div class="container">
+          <p class="section-kicker">WEEKLY BULLETIN</p>
+          <h1 class="page-banner-title">주간 주보</h1>
+          <p class="page-banner-desc">매주 주일 아침 업데이트되는 목포평화교회 주보를 스마트폰과 PC에서 바로 보실 수 있습니다.</p>
+        </div>
+      </div>
 
-              <a href="tel:010-5910-0191" class="phone-row">
-                <div>
-                  <span class="phone-label">목양실 · 안내</span>
-                  <strong class="phone-num">010-5910-0191</strong>
+      <section class="section section-ivory">
+        <div class="container">
+          <div class="card-grid card-grid-3 bulletin-cards-grid" id="bulletin-list" aria-live="polite">
+            <p class="loading-text">주보 목록을 불러오는 중입니다...</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         VIEW 4: 교회 소식 단독 화면
+         ================================================================ -->
+    <div class="page-view" id="view-news" data-view="news" hidden>
+      <div class="page-banner">
+        <div class="container">
+          <p class="section-kicker">CHURCH NEWS</p>
+          <h1 class="page-banner-title">교회 소식</h1>
+          <p class="page-banner-desc">목포평화교회의 주요 공지사항, 기도회 및 행사 소식을 전해드립니다.</p>
+        </div>
+      </div>
+
+      <section class="section section-ivory">
+        <div class="container narrow-container">
+          <div class="filter-bar filter-bar-center" role="tablist" aria-label="교회 소식 분류">
+            <button type="button" class="filter-btn is-active" data-category="전체" role="tab" aria-selected="true">전체</button>
+            <button type="button" class="filter-btn" data-category="공지" role="tab" aria-selected="false">공지</button>
+            <button type="button" class="filter-btn" data-category="기도회" role="tab" aria-selected="false">기도회</button>
+            <button type="button" class="filter-btn" data-category="행사" role="tab" aria-selected="false">행사</button>
+          </div>
+
+          <div class="news-list" id="news-list" aria-live="polite">
+            <p class="loading-text">교회 소식을 불러오는 중입니다...</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         VIEW 5: 교회 소개 · 2027년 비전 단독 화면
+         ================================================================ -->
+    <div class="page-view" id="view-about" data-view="about" hidden>
+      <div class="page-banner">
+        <div class="container">
+          <p class="section-kicker">ABOUT &amp; 2027 VISION</p>
+          <h1 class="page-banner-title">교회 소개 및 2027년 비전</h1>
+          <p class="page-banner-desc">1977년 10월 7일 창립된 기독교대한성결교회 목포평화교회는 기쁨·나눔·회복이 있는 믿음의 공동체입니다.</p>
+        </div>
+      </div>
+
+      <section class="section section-white">
+        <div class="container">
+          <div class="vision-box">
+            <div class="vision-box-top">
+              <span class="tag tag-gold">2027년 교회 표어</span>
+              <h2 class="vision-box-title">성령충만! 은혜충만!</h2>
+              <p class="vision-box-sub">말씀으로 깊어지고, 성령으로 새로워지며, 세상에 복음의 빛을 비추는 한 해</p>
+            </div>
+
+            <div class="card-grid card-grid-3 vision-cards">
+              <article class="vision-card">
+                <span class="vision-num">01</span>
+                <h3 class="vision-card-title">말씀과 기도로<br />채우는 영성</h3>
+                <p class="vision-card-desc">매일의 평매묵(평화매일묵상)과 기도의 자리에서 하나님의 음성을 듣고 깊은 영성의 뿌리를 내립니다.</p>
+              </article>
+
+              <article class="vision-card">
+                <span class="vision-num">02</span>
+                <h3 class="vision-card-title">성령의 열매를<br />맺는 인격</h3>
+                <p class="vision-card-desc">사랑과 희락, 화평의 성령의 열매가 가정과 교회, 일터의 모든 관계 속에 자연스럽게 흘러갑니다.</p>
+              </article>
+
+              <article class="vision-card">
+                <span class="vision-num">03</span>
+                <h3 class="vision-card-title">권능으로<br />증인되는 사명</h3>
+                <p class="vision-card-desc">성령의 능력을 힘입어 이웃에게 기쁨과 회복을 나누고 국내외 선교지를 품는 증인으로 살아갑니다.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="greeting-card">
+            <div class="greeting-content">
+              <p class="section-kicker">PASTOR’S GREETING</p>
+              <h2 class="greeting-quote">“기대하고 예배드리면, 하나님은 기대 이상으로 부어주십니다.”</h2>
+              <div class="greeting-body">
+                <p>목포평화교회 홈페이지를 찾아주신 모든 성도님과 이웃 여러분을 주님의 이름으로 환영하고 축복합니다.</p>
+                <p>1977년 10월 7일 하나님의 은혜로 세워진 목포평화교회는 기쁨과 나눔, 그리고 영혼의 참된 회복이 있는 따뜻한 믿음의 공동체입니다. 분주한 일상 속에서도 매일 5분, 말씀 앞에 머무는 ‘평매묵(평화매일묵상)’을 통해 성도님들의 하루가 하나님의 평강으로 채워지기를 소망합니다.</p>
+                <p>2027년 한 해도 ‘성령충만! 은혜충만!’의 표어 아래 말씀과 기도로 영성을 채우고, 성령의 열매를 맺으며, 복음의 증인으로 함께 걸어가기를 기도합니다.</p>
+              </div>
+              <div class="minister-row">
+                <div class="minister-item">
+                  <span class="minister-role">담임목사</span>
+                  <strong class="minister-name">김현성 목사</strong>
                 </div>
-                <span class="phone-cta">전화 걸기 →</span>
-              </a>
+                <span class="minister-sep" aria-hidden="true"></span>
+                <div class="minister-item">
+                  <span class="minister-role">원로목사</span>
+                  <strong class="minister-name">김신배 목사</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mission-section">
+            <div class="sub-header-row">
+              <div>
+                <p class="section-kicker">MISSIONS</p>
+                <h2 class="sub-title">함께 기도하고 후원하는 선교지</h2>
+              </div>
+            </div>
+
+            <div class="card-grid card-grid-3">
+              <article class="mission-card">
+                <span class="tag tag-soft">국내 선교</span>
+                <h3 class="mission-title">유동교회</h3>
+                <p class="mission-desc">지역 복음화와 건강한 교회 공동체 세움을 위해 기도로 함께 동역하고 있습니다.</p>
+              </article>
+
+              <article class="mission-card">
+                <span class="tag tag-soft">해외 선교</span>
+                <h3 class="mission-title">호주 원주민 선교</h3>
+                <p class="mission-desc">호주 현지 원주민 영혼들에게 그리스도의 사랑과 회복의 복음을 전하는 사역을 후원합니다.</p>
+              </article>
+
+              <article class="mission-card">
+                <span class="tag tag-soft">해외 선교</span>
+                <h3 class="mission-title">일본 선교</h3>
+                <p class="mission-desc">일본 현지의 복음 전파와 지역 교회 세움을 위해 기도와 사랑으로 동참하고 있습니다.</p>
+              </article>
             </div>
           </div>
         </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         VIEW 6: 예배 안내 & 오시는 길 단독 화면
+         ================================================================ -->
+    <div class="page-view" id="view-worship" data-view="worship" hidden>
+      <div class="page-banner">
+        <div class="container">
+          <p class="section-kicker">WORSHIP &amp; LOCATION</p>
+          <h1 class="page-banner-title">예배 안내 및 오시는 길</h1>
+          <p class="page-banner-desc">처음 오시는 분도 편안하게 예배드리실 수 있도록 따뜻하게 맞이합니다.</p>
+        </div>
       </div>
-    </section>
+
+      <section class="section section-slate">
+        <div class="container">
+          <div class="worship-card" id="worship-times">
+            <div class="worship-banner" style="background-image: url('images/worship-bg.png');" role="img" aria-label="따뜻한 햇살이 비추는 평화로운 초록 들판 풍경">
+              <div class="worship-banner-overlay">
+                <p class="worship-banner-kicker">WORSHIP SCHEDULE</p>
+                <h2 class="worship-banner-title">예배 및 기도회 시간 안내</h2>
+              </div>
+            </div>
+
+            <div class="worship-table-wrap">
+              <table class="worship-table">
+                <thead>
+                  <tr>
+                    <th scope="col">예배 및 모임</th>
+                    <th scope="col">시간</th>
+                    <th scope="col">장소</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="is-main-worship">
+                    <td data-label="예배"><strong>주일예배</strong></td>
+                    <td data-label="시간"><strong>주일 오전 11:00</strong></td>
+                    <td data-label="장소">본당</td>
+                  </tr>
+                  <tr>
+                    <td data-label="예배"><strong>주일찬양예배 (찬양기도회)</strong></td>
+                    <td data-label="시간">주일 오후 2:20</td>
+                    <td data-label="장소">본당</td>
+                  </tr>
+                  <tr>
+                    <td data-label="예배"><strong>유초등부 / 중·고·청년부</strong></td>
+                    <td data-label="시간">주일 오전 11:00</td>
+                    <td data-label="장소">교육관</td>
+                  </tr>
+                  <tr>
+                    <td data-label="예배"><strong>수요기도회 (기도합주회)</strong></td>
+                    <td data-label="시간">수요일 오후 7:30</td>
+                    <td data-label="장소">본당</td>
+                  </tr>
+                  <tr>
+                    <td data-label="예배"><strong>주중기도회</strong></td>
+                    <td data-label="시간">월~금 새벽 6:00 ~ 밤 10:00</td>
+                    <td data-label="장소">본당 및 가정</td>
+                  </tr>
+                  <tr>
+                    <td data-label="예배"><strong>특별새벽기도회</strong></td>
+                    <td data-label="시간">연중 2회 (신년 등)</td>
+                    <td data-label="장소">본당</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="location-grid" id="location">
+            <div class="location-card">
+              <p class="section-kicker">LOCATION</p>
+              <h2 class="location-title">오시는 길</h2>
+              <p class="address-main">전남 목포시 용당로 17 (산정동) 58744</p>
+              <p class="address-sub">기독교대한성결교회 목포평화교회</p>
+
+              <div class="map-actions">
+                <a href="https://map.naver.com/p/search/%EC%A0%84%EB%82%A8%20%EB%AA%A9%ED%8F%AC%EC%8B%9C%20%EC%9A%A9%EB%8B%B9%EB%A1%9C%2017" target="_blank" rel="noopener noreferrer" class="btn btn-naver">
+                  네이버 지도 ↗
+                </a>
+                <a href="https://map.kakao.com/link/search/%EC%A0%84%EB%82%A8%20%EB%AA%A9%ED%8F%AC%EC%8B%9C%20%EC%9A%A9%EB%8B%B9%EB%A1%9C%2017" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">
+                  카카오맵 ↗
+                </a>
+                <button type="button" class="btn btn-soft" id="copy-address-btn">
+                  주소 복사
+                </button>
+              </div>
+            </div>
+
+            <div class="location-card">
+              <p class="section-kicker">CONTACT</p>
+              <h2 class="location-title">전화 문의</h2>
+              <p class="address-sub">스마트폰에서 번호를 누르시면 바로 전화로 연결됩니다.</p>
+
+              <div class="phone-stack">
+                <a href="tel:061-244-9128" class="phone-row">
+                  <div>
+                    <span class="phone-label">교회 전화</span>
+                    <strong class="phone-num">061-244-9128</strong>
+                  </div>
+                  <span class="phone-cta">전화 걸기 →</span>
+                </a>
+
+                <a href="tel:010-5910-0191" class="phone-row">
+                  <div>
+                    <span class="phone-label">목양실 · 안내</span>
+                    <strong class="phone-num">010-5910-0191</strong>
+                  </div>
+                  <span class="phone-cta">전화 걸기 →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- 푸터 -->
@@ -490,25 +536,25 @@
     </div>
   </footer>
 
-  <!-- 스마트폰 하단 고정 앱 스타일 탭바 (모바일 전용) -->
+  <!-- 스마트폰 하단 고정 앱 탭바 -->
   <nav class="mobile-bottom-nav" aria-label="모바일 빠른 이동">
-    <a href="#hero" class="bottom-nav-item is-active" data-section="hero">
+    <a href="#home" class="bottom-nav-item is-active" data-view-link="home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       <span>홈</span>
     </a>
-    <a href="#meditation" class="bottom-nav-item" data-section="meditation">
+    <a href="#sermon" class="bottom-nav-item" data-view-link="sermon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
       <span>설교·평매묵</span>
     </a>
-    <a href="#bulletin-section" class="bottom-nav-item" data-section="bulletin-section">
+    <a href="#bulletin" class="bottom-nav-item" data-view-link="bulletin">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
       <span>주보</span>
     </a>
-    <a href="#news-section" class="bottom-nav-item" data-section="news-section">
+    <a href="#news" class="bottom-nav-item" data-view-link="news">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       <span>소식</span>
     </a>
-    <a href="#worship" class="bottom-nav-item" data-section="worship">
+    <a href="#worship" class="bottom-nav-item" data-view-link="worship">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
       <span>예배·길</span>
     </a>
@@ -533,7 +579,7 @@
     </div>
   </div>
 
-  <!-- 앱 설치 안내 모달 (아이폰·카카오톡·안드로이드) -->
+  <!-- 앱 설치 안내 모달 -->
   <div class="modal-backdrop" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title" hidden>
     <div class="modal-dialog">
       <div class="modal-header">
