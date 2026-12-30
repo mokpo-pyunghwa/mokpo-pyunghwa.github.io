@@ -1,4 +1,6 @@
-# 로컬 미리보기 전용 파일 (GitHub 제외)
+# 로컬 미리보기 및 인증 전용 파일 (GitHub 제외)
 미리보기_열기.bat
+깃허브_로그인_연결.bat
+github-login.bat
 .DS_Store
 Thumbs.db
