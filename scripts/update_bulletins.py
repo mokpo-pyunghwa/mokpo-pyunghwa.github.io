@@ -26,6 +26,7 @@ SOURCE_DIR = Path(r"D:\00 평화교회\03 주보")
 SITE_DIR = Path(r"d:\목포평화교회 홈페이지")
 BULLETINS_DIR = SITE_DIR / "bulletins"
 DATA_FILE = SITE_DIR / "data" / "bulletin.json"
+NEWS_FILE = SITE_DIR / "data" / "news.json"
 MAX_BULLETINS = 3
 
 EDGE_CANDIDATES = [
@@ -700,6 +701,59 @@ def collect_latest_hwpx(today: datetime.date) -> list[tuple[str, Path]]:
     return sorted_items[:MAX_BULLETINS]
 
 
+def classify_news_category(title: str, body: str) -> str:
+    text = f"{title} {body}"
+    if any(k in text for k in ("기도회", "새벽", "기도합주", "송구영신")):
+        return "기도회"
+    if any(k in text for k in ("시상", "생일", "축하", "헌신예배", "성탄", "신년예배", "행사", "수련회")):
+        return "행사"
+    return "공지"
+
+
+def build_news_from_latest_bulletin(latest: dict) -> list[dict]:
+    """최신 주보의 교회 소식 항목을 홈페이지 data/news.json 형식으로 변환한다. (헌금 관련 제외)"""
+    news_entries = []
+    date_str = latest["date"]
+    display_date = latest["displayDate"]
+
+    for idx, item in enumerate(latest.get("newsItems", []), start=1):
+        title = item.get("title", "").strip()
+        body = item.get("body", "").strip()
+        if not title:
+            continue
+        # 헌금 관련 문구가 포함된 경우 제외
+        if "헌금" in title or "헌금" in body:
+            continue
+        category = classify_news_category(title, body)
+        summary = body if len(body) <= 95 else body[:92].rstrip() + "..."
+        news_entries.append({
+            "id": f"news-{date_str}-{idx:02d}",
+            "category": category,
+            "title": title,
+            "date": date_str,
+            "period": f"{display_date} 주보 기준",
+            "location": "목포평화교회",
+            "summary": summary,
+            "content": f"{body}\n\n※ {display_date} 주보({latest['volume']}) 교회 소식 안내입니다."
+        })
+
+    # 생일 축하가 있으면 따뜻한 행사 소식으로 추가
+    if latest.get("birthday"):
+        bday = latest["birthday"].strip()
+        news_entries.append({
+            "id": f"news-{date_str}-bday",
+            "category": "행사",
+            "title": f"생일 축하합니다 ({bday})",
+            "date": date_str,
+            "period": f"{display_date} 주보",
+            "location": "목포평화교회",
+            "summary": f"{bday} 성도님의 생일을 온 교회가 함께 축하하고 축복합니다.",
+            "content": f"이번 주 생일을 맞이하신 {bday} 성도님을 주님의 이름으로 진심으로 축하하고 축복합니다.\n하나님의 크신 은혜와 평강이 가정 위에 늘 충만하시기를 기도합니다."
+        })
+
+    return news_entries
+
+
 def main() -> None:
     today = datetime.date.today()
     browser = find_browser()
@@ -710,9 +764,12 @@ def main() -> None:
 
     json_entries = []
     valid_pdf_names = set()
+    latest_parsed = None
 
     for idx, (date_str, hwpx_path) in enumerate(targets):
         parsed = parse_bulletin(hwpx_path, date_str)
+        if idx == 0:
+            latest_parsed = parsed
         pdf_path = BULLETINS_DIR / f"{date_str}.pdf"
         html_str = render_bulletin_html(parsed)
         html_to_pdf(browser, html_str, pdf_path)
@@ -740,6 +797,13 @@ def main() -> None:
 
     DATA_FILE.write_text(json.dumps(json_entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[완료] {DATA_FILE} 업데이트 ({len(json_entries)}건)")
+
+    # 최신 주보 기준으로 교회 소식 게시판(data/news.json) 자동 동기화
+    if latest_parsed:
+        news_entries = build_news_from_latest_bulletin(latest_parsed)
+        if news_entries:
+            NEWS_FILE.write_text(json.dumps(news_entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(f"[완료] {NEWS_FILE} 자동 동기화 ({len(news_entries)}건)")
 
 
 if __name__ == "__main__":
