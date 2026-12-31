@@ -1012,6 +1012,26 @@
     });
   }
 
+  // 연도별 교회 표어 자동 반영 (data/site.json 수정 시 메인 & 교회소개 동시 업데이트)
+  function renderSiteConfig(siteData) {
+    if (!siteData) return;
+    const yr = siteData.mottoYear || '2027';
+    const tx = siteData.mottoText || '성령충만! 은혜충만!';
+    const sub = siteData.mottoSubtitle || '';
+
+    const heroYr = document.getElementById('hero-motto-year');
+    const heroTx = document.getElementById('hero-motto-text');
+    const aboutYr = document.getElementById('about-motto-year');
+    const aboutTx = document.getElementById('about-motto-text');
+    const aboutSub = document.getElementById('about-motto-sub');
+
+    if (heroYr) heroYr.textContent = `${yr} 표어`;
+    if (heroTx) heroTx.textContent = tx;
+    if (aboutYr) aboutYr.textContent = `${yr}년 교회 표어`;
+    if (aboutTx) aboutTx.textContent = tx;
+    if (aboutSub && sub) aboutSub.textContent = sub;
+  }
+
   async function init() {
     initAppSplash();
     initHeaderScroll();
@@ -1025,15 +1045,17 @@
     initAddressCopy();
     initPwaInstall();
 
-    const [newsData, bulletinData, videoData, galleryData, bibleData] = await Promise.all([
+    const [newsData, bulletinData, videoData, galleryData, bibleData, siteData] = await Promise.all([
       loadJson('data/news.json', FALLBACK_NEWS),
       loadJson('data/bulletin.json', FALLBACK_BULLETINS),
       loadJson('data/videos.json', FALLBACK_VIDEOS),
       loadJson('data/gallery.json', null),
-      loadJson('data/bible_mastery.json', null)
+      loadJson('data/bible_mastery.json', null),
+      loadJson('data/site.json', null)
     ]);
 
     allNews = Array.isArray(newsData) ? newsData : FALLBACK_NEWS;
+    renderSiteConfig(siteData);
     renderNews();
     renderBulletins(Array.isArray(bulletinData) ? bulletinData : FALLBACK_BULLETINS);
     renderVideos(videoData);
