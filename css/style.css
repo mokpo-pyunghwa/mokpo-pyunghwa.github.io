@@ -1939,18 +1939,40 @@ button {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.footer-title-lockup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.footer-title-kr {
+  display: inline-flex;
+  flex-direction: column;
+  width: fit-content;
+}
+
 .footer-denom {
-  margin: 0 0 6px;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0 0 2px;
   color: #FDE68A;
-  font-size: 0.82rem;
+  font-size: 0.72rem;
   font-weight: 600;
+  line-height: 1.05;
 }
 
 .footer-brand {
-  margin: 0 0 8px;
+  margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.38rem;
+  font-size: 1.52rem;
+  font-weight: 700;
   color: #FFFFFF;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .footer-en {
@@ -1958,12 +1980,14 @@ button {
   font-size: 0.82rem;
   font-weight: 400;
   color: #94A3B8;
-  margin-left: 6px;
+  line-height: 1.25;
+  padding-bottom: 2px;
 }
 
 .footer-slogan {
   margin: 0;
-  color: #E2E8F0;
+  color: #CBD5E1;
+  font-size: 0.88rem;
 }
 
 .footer-meta {
