@@ -117,14 +117,27 @@
   };
 
   let allNews = [];
+  let allBulletins = [];
+  let allPhotos = [];
   let activeCategory = '전체';
+  let activeGalleryYear = '전체';
+  let newsPage = 1;
+  let bulletinPage = 1;
+  let galleryPage = 1;
+  const NEWS_PER_PAGE = 5;
+  const BULLETINS_PER_PAGE = 6;
+  const PHOTOS_PER_PAGE = 6;
 
   const headerEl = document.getElementById('site-header');
   const mainNavEl = document.getElementById('main-nav');
   const menuToggleBtn = document.getElementById('menu-toggle');
   const fontSizeToggleBtn = document.getElementById('font-size-toggle');
   const newsListEl = document.getElementById('news-list');
+  const newsPaginationEl = document.getElementById('news-pagination');
   const bulletinListEl = document.getElementById('bulletin-list');
+  const bulletinPaginationEl = document.getElementById('bulletin-pagination');
+  const galleryPaginationEl = document.getElementById('gallery-pagination');
+  const galleryYearFilterBtns = document.querySelectorAll('#gallery-year-filters .filter-btn');
   const homeSermonCardEl = document.getElementById('home-sermon-card');
   const homeBulletinCardEl = document.getElementById('home-bulletin-card');
   const homeNewsListEl = document.getElementById('home-news-list');
@@ -294,6 +307,33 @@
     }
   }
 
+  // 공통 페이지네이션 렌더링 (◀ 이전 1 2 3 다음 ▶)
+  function renderPagination(container, currentPage, totalItems, perPage, onPageChange) {
+    if (!container) return;
+    const totalPages = Math.ceil(totalItems / perPage);
+    if (totalPages <= 1) {
+      container.innerHTML = '';
+      return;
+    }
+
+    let htmlStr = `<button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>◀ 이전</button>`;
+    for (let p = 1; p <= totalPages; p += 1) {
+      htmlStr += `<button type="button" class="page-btn ${p === currentPage ? 'is-active' : ''}" data-page="${p}" aria-current="${p === currentPage ? 'page' : 'false'}">${p}</button>`;
+    }
+    htmlStr += `<button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>다음 ▶</button>`;
+    container.innerHTML = htmlStr;
+
+    container.querySelectorAll('.page-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.getAttribute('data-page'));
+        if (next >= 1 && next <= totalPages && next !== currentPage) {
+          onPageChange(next);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
+  }
+
   function renderNews() {
     if (!newsListEl) return;
 
@@ -303,10 +343,14 @@
 
     if (!filtered.length) {
       newsListEl.innerHTML = '<p class="empty-text">해당 분류에 등록된 소식이 없습니다.</p>';
+      if (newsPaginationEl) newsPaginationEl.innerHTML = '';
       return;
     }
 
-    newsListEl.innerHTML = filtered
+    const start = (newsPage - 1) * NEWS_PER_PAGE;
+    const paged = filtered.slice(start, start + NEWS_PER_PAGE);
+
+    newsListEl.innerHTML = paged
       .map((item) => {
         const tagClass = `tag-${escapeHtml(item.category)}`;
         return `
@@ -322,6 +366,11 @@
         `;
       })
       .join('');
+
+    renderPagination(newsPaginationEl, newsPage, filtered.length, NEWS_PER_PAGE, (p) => {
+      newsPage = p;
+      renderNews();
+    });
 
     newsListEl.querySelectorAll('.news-item').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -401,9 +450,12 @@
 
   function initNewsFilters() {
     filterBtns.forEach((btn) => {
+      if (btn.closest('#gallery-year-filters')) return;
       btn.addEventListener('click', () => {
         activeCategory = btn.getAttribute('data-category') || '전체';
+        newsPage = 1;
         filterBtns.forEach((b) => {
+          if (b.closest('#gallery-year-filters')) return;
           const isActive = b === btn;
           b.classList.toggle('is-active', isActive);
           b.setAttribute('aria-selected', String(isActive));
@@ -415,15 +467,21 @@
 
   function renderBulletins(bulletins) {
     if (!bulletinListEl) return;
+    if (Array.isArray(bulletins)) allBulletins = bulletins;
 
-    if (!bulletins || !bulletins.length) {
+    if (!allBulletins.length) {
       bulletinListEl.innerHTML = '<p class="empty-text">등록된 주보가 없습니다.</p>';
+      if (bulletinPaginationEl) bulletinPaginationEl.innerHTML = '';
       return;
     }
 
-    bulletinListEl.innerHTML = bulletins
+    const start = (bulletinPage - 1) * BULLETINS_PER_PAGE;
+    const paged = allBulletins.slice(start, start + BULLETINS_PER_PAGE);
+
+    bulletinListEl.innerHTML = paged
       .map((item, idx) => {
-        const isLatest = item.isLatest || idx === 0;
+        const globalIdx = start + idx;
+        const isLatest = item.isLatest || globalIdx === 0;
         const downloadName = `목포평화교회_주보_${item.date || 'bulletin'}.pdf`;
 
         return `
@@ -450,9 +508,14 @@
       })
       .join('');
 
+    renderPagination(bulletinPaginationEl, bulletinPage, allBulletins.length, BULLETINS_PER_PAGE, (p) => {
+      bulletinPage = p;
+      renderBulletins();
+    });
+
     // 홈 화면 이번 주 주보 1개 요약 렌더링
-    if (homeBulletinCardEl && bulletins[0]) {
-      const latest = bulletins[0];
+    if (homeBulletinCardEl && allBulletins[0]) {
+      const latest = allBulletins[0];
       const dlName = `목포평화교회_주보_${latest.date || 'bulletin'}.pdf`;
       homeBulletinCardEl.innerHTML = `
         <div class="bulletin-card is-latest">
@@ -769,32 +832,70 @@
     }
 
     if (galleryPhotoGridEl && Array.isArray(galleryData.photos)) {
-      const photos = galleryData.photos;
-      galleryPhotoGridEl.innerHTML = photos
-        .map((p, idx) => `
-          <button type="button" class="gallery-photo-card" data-photo-idx="${idx}">
-            <div class="gallery-photo-thumb">
-              <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" loading="lazy" />
-            </div>
-            <div class="gallery-photo-body">
-              <div class="meditation-top" style="margin-bottom:4px;">
-                <span class="tag tag-soft">${escapeHtml(p.category || '교회')}</span>
-                <span class="scripture-text">${escapeHtml(p.date || '')}</span>
-              </div>
-              <h3 class="gallery-photo-title">${escapeHtml(p.title)}</h3>
-              <p class="gallery-photo-caption">${escapeHtml(p.caption || '')}</p>
-            </div>
-          </button>
-        `)
-        .join('');
-
-      galleryPhotoGridEl.querySelectorAll('.gallery-photo-card').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.getAttribute('data-photo-idx'));
-          if (photos[idx]) openPhotoModal(photos[idx]);
-        });
-      });
+      allPhotos = galleryData.photos;
+      renderGalleryPhotos();
     }
+  }
+
+  function renderGalleryPhotos() {
+    if (!galleryPhotoGridEl) return;
+    const filtered = activeGalleryYear === '전체'
+      ? allPhotos
+      : allPhotos.filter((p) => String(p.year) === activeGalleryYear);
+
+    if (!filtered.length) {
+      galleryPhotoGridEl.innerHTML = '<p class="empty-text">해당 연도에 등록된 사진이 없습니다.</p>';
+      if (galleryPaginationEl) galleryPaginationEl.innerHTML = '';
+      return;
+    }
+
+    const start = (galleryPage - 1) * PHOTOS_PER_PAGE;
+    const paged = filtered.slice(start, start + PHOTOS_PER_PAGE);
+
+    galleryPhotoGridEl.innerHTML = paged
+      .map((p, idx) => `
+        <button type="button" class="gallery-photo-card" data-photo-idx="${start + idx}">
+          <div class="gallery-photo-thumb">
+            <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+          </div>
+          <div class="gallery-photo-body">
+            <div class="meditation-top" style="margin-bottom:4px;">
+              <span class="tag tag-soft">${escapeHtml(p.category || (p.year + '년'))}</span>
+              <span class="scripture-text">${escapeHtml(p.date || '')}</span>
+            </div>
+            <h3 class="gallery-photo-title">${escapeHtml(p.title)}</h3>
+            <p class="gallery-photo-caption">${escapeHtml(p.caption || '')}</p>
+          </div>
+        </button>
+      `)
+      .join('');
+
+    galleryPhotoGridEl.querySelectorAll('.gallery-photo-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-photo-idx'));
+        if (filtered[idx]) openPhotoModal(filtered[idx]);
+      });
+    });
+
+    renderPagination(galleryPaginationEl, galleryPage, filtered.length, PHOTOS_PER_PAGE, (p) => {
+      galleryPage = p;
+      renderGalleryPhotos();
+    });
+  }
+
+  function initGalleryYearFilters() {
+    galleryYearFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeGalleryYear = btn.getAttribute('data-year') || '전체';
+        galleryPage = 1;
+        galleryYearFilterBtns.forEach((b) => {
+          const isActive = b === btn;
+          b.classList.toggle('is-active', isActive);
+          b.setAttribute('aria-selected', String(isActive));
+        });
+        renderGalleryPhotos();
+      });
+    });
   }
 
   async function init() {
@@ -805,6 +906,7 @@
     initNewsModal();
     initPhotoModal();
     initNewsFilters();
+    initGalleryYearFilters();
     initAddressCopy();
     initPwaInstall();
 

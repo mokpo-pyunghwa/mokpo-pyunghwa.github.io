@@ -7,52 +7,112 @@
   },
   "photos": [
     {
-      "id": "photo-01",
+      "id": "photo-2026-01",
+      "year": "2026",
       "src": "images/gallery/2026-mission-choir.jpg",
       "title": "선교부 헌신예배 특송",
       "date": "2026.12.13",
-      "category": "찬양 · 예배",
+      "category": "2026년",
       "caption": "선교부 헌신예배에서 하나님께 감사와 영광을 올려드린 특송 모습입니다."
     },
     {
-      "id": "photo-02",
+      "id": "photo-2026-02",
+      "year": "2026",
       "src": "images/gallery/2026-thanksgiving-choir.jpg",
       "title": "추수감사주일 특송 찬양",
       "date": "2026.11.22",
-      "category": "찬양 · 예배",
+      "category": "2026년",
       "caption": "한 해의 풍성한 은혜를 찬양으로 고백한 추수감사주일 특송입니다."
     },
     {
-      "id": "photo-03",
-      "src": "images/gallery/2026-officers-choir.jpg",
-      "title": "임직자 헌신예배 특송",
-      "date": "2026.06.14",
-      "category": "찬양 · 예배",
-      "caption": "교회를 충성되이 섬기는 임직자분들이 한마음으로 올려드린 찬양입니다."
-    },
-    {
-      "id": "photo-04",
+      "id": "photo-2026-03",
+      "year": "2026",
       "src": "images/gallery/2026-thanksgiving-altar.jpg",
       "title": "2026 추수감사주일 강단",
       "date": "2026.11",
-      "category": "강단",
+      "category": "2026년",
       "caption": "감사의 열매와 꽃으로 아름답게 단장된 목포평화교회 추수감사주일 강단입니다."
     },
     {
-      "id": "photo-05",
-      "src": "images/gallery/newyear-altar-flower.jpg",
-      "title": "송구영신 & 신년감사예배 강단",
-      "date": "송구영신 · 신년",
-      "category": "강단",
-      "caption": "새해의 은혜를 사모하며 정성껏 준비한 송구영신 및 신년감사예배 강단 꽃꽂이입니다."
+      "id": "photo-2026-04",
+      "year": "2026",
+      "src": "images/gallery/2026-officers-choir.jpg",
+      "title": "임직자 헌신예배 특송",
+      "date": "2026.06.14",
+      "category": "2026년",
+      "caption": "교회를 충성되이 섬기는 임직자분들이 한마음으로 올려드린 찬양입니다."
     },
     {
-      "id": "photo-06",
+      "id": "photo-2025-01",
+      "year": "2025",
+      "src": "images/gallery/2025-women-cell.jpg",
+      "title": "2025 여름 셀모임 말씀 나눔",
+      "date": "2025.08.31",
+      "category": "2025년",
+      "caption": "말씀 안에서 서로의 삶을 나누며 은혜를 나눈 본당 셀모임입니다."
+    },
+    {
+      "id": "photo-2025-02",
+      "year": "2025",
+      "src": "images/gallery/2025-outdoor-worship.jpg",
+      "title": "2025 가정의 달 야외예배",
+      "date": "2025.05.11",
+      "category": "2025년",
+      "caption": "푸른 5월, 온 성도들이 한자리에 모여 감사의 찬양과 말씀을 나눈 야외예배입니다."
+    },
+    {
+      "id": "photo-2025-03",
+      "year": "2025",
+      "src": "images/gallery/2025-cell-worship.jpg",
+      "title": "2025 신년 셀예배 교제",
+      "date": "2025.01.19",
+      "category": "2025년",
+      "caption": "새해를 맞아 본당에 모여 기도와 말씀으로 하나 된 셀예배 모습입니다."
+    },
+    {
+      "id": "photo-2024-01",
+      "year": "2024",
+      "src": "images/gallery/2024-cell-sharing.jpg",
+      "title": "2024 추수감사주일 셀모임",
+      "date": "2024.11.24",
+      "category": "2024년",
+      "caption": "한 해의 감사를 나누며 서로를 축복한 2024년 가을 셀모임입니다."
+    },
+    {
+      "id": "photo-2024-02",
+      "year": "2024",
+      "src": "images/gallery/2024-spring-cell.jpg",
+      "title": "2024 봄 셀예배 말씀 나눔",
+      "date": "2024.04.28",
+      "category": "2024년",
+      "caption": "주일 오후 본당에서 함께 말씀을 묵상하고 기도하는 따뜻한 교제 시간입니다."
+    },
+    {
+      "id": "photo-2023-01",
+      "year": "2023",
+      "src": "images/gallery/2023-cell-fellowship.jpg",
+      "title": "2023 창립 46주년 셀모임",
+      "date": "2023.05.14",
+      "category": "2023년",
+      "caption": "본당에서 서로의 기도 제목을 나누며 믿음으로 격려하는 셀모임입니다."
+    },
+    {
+      "id": "photo-2023-02",
+      "year": "2023",
       "src": "images/gallery/sunday-altar-flower.jpg",
-      "title": "주일예배 강단 꽃꽂이",
-      "date": "주일예배",
-      "category": "강단",
-      "caption": "매주 예배의 자리를 환하게 밝혀주는 목포평화교회 강단 꽃꽂이입니다."
+      "title": "2023 주일예배 강단 꽃꽂이",
+      "date": "2023.02.05",
+      "category": "2023년",
+      "caption": "매주 예배의 자리를 환하게 밝혀준 목포평화교회 강단 꽃꽂이입니다."
+    },
+    {
+      "id": "photo-2023-03",
+      "year": "2023",
+      "src": "images/gallery/newyear-altar-flower.jpg",
+      "title": "2023 송구영신 & 신년감사예배 강단",
+      "date": "2023.01.01",
+      "category": "2023년",
+      "caption": "새해의 은혜를 사모하며 정성껏 단장한 신년감사예배 강단입니다."
     }
   ]
 }

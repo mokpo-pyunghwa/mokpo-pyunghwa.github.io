@@ -297,6 +297,7 @@
           <div class="card-grid card-grid-3 bulletin-cards-grid" id="bulletin-list" aria-live="polite">
             <p class="loading-text">주보 목록을 불러오는 중입니다...</p>
           </div>
+          <nav class="pagination" id="bulletin-pagination" aria-label="주보 페이지 이동"></nav>
         </div>
       </section>
     </div>
@@ -325,6 +326,7 @@
           <div class="news-list" id="news-list" aria-live="polite">
             <p class="loading-text">교회 소식을 불러오는 중입니다...</p>
           </div>
+          <nav class="pagination" id="news-pagination" aria-label="교회 소식 페이지 이동"></nav>
         </div>
       </section>
     </div>
@@ -348,15 +350,24 @@
             <p class="loading-text">교회 영상을 불러오는 중입니다...</p>
           </div>
 
-          <!-- 교회 사진 갤러리 -->
+          <!-- 교회 사진 갤러리 (연도별 필터 + 페이지 넘김) -->
           <div class="sub-header-row" style="margin-top: 48px;">
-            <h2 class="sub-title">목포평화교회 사진 앨범</h2>
+            <h2 class="sub-title">연도별 목포평화교회 사진 앨범</h2>
             <span class="panel-hint">사진을 누르면 크게 보실 수 있습니다</span>
+          </div>
+
+          <div class="filter-bar" id="gallery-year-filters" role="tablist" aria-label="연도별 사진 분류" style="margin-bottom: 24px;">
+            <button type="button" class="filter-btn is-active" data-year="전체" role="tab" aria-selected="true">전체</button>
+            <button type="button" class="filter-btn" data-year="2026" role="tab" aria-selected="false">2026년</button>
+            <button type="button" class="filter-btn" data-year="2025" role="tab" aria-selected="false">2025년</button>
+            <button type="button" class="filter-btn" data-year="2024" role="tab" aria-selected="false">2024년</button>
+            <button type="button" class="filter-btn" data-year="2023" role="tab" aria-selected="false">2023년</button>
           </div>
 
           <div class="card-grid card-grid-3 gallery-grid" id="gallery-photo-grid" aria-live="polite">
             <p class="loading-text">교회 사진을 불러오는 중입니다...</p>
           </div>
+          <nav class="pagination" id="gallery-pagination" aria-label="사진 앨범 페이지 이동"></nav>
         </div>
       </section>
     </div>
