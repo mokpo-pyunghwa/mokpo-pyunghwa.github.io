@@ -817,6 +817,17 @@ button {
   color: #FFFFFF;
 }
 
+.hero-pill-link {
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+}
+
+.hero-pill-link:hover {
+  background: rgba(255, 255, 255, 0.30);
+  border-color: #FDE68A;
+  transform: translateY(-1px);
+}
+
 .hero-pill-soft {
   background: rgba(15, 35, 56, 0.35);
 }
