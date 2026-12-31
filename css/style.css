@@ -648,17 +648,18 @@ button {
   inset: 0;
   background-size: cover;
   background-position: center;
+  filter: brightness(1.14) saturate(1.08);
 }
 
-/* 환한 느낌은 살리면서 흰 글씨가 선명하게 읽히는 부드러운 그라데이션 */
+/* 숲의 환한 아침 햇살은 살리면서 글씨만 부드럽게 또렷하도록 얇은 오버레이 */
 .hero-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(15, 35, 56, 0.42) 0%,
-    rgba(15, 35, 56, 0.50) 55%,
-    rgba(15, 35, 56, 0.68) 100%
+    rgba(15, 35, 56, 0.14) 0%,
+    rgba(15, 35, 56, 0.22) 55%,
+    rgba(15, 35, 56, 0.38) 100%
   );
 }
 
