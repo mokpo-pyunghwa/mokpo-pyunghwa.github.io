@@ -611,43 +611,10 @@ button {
   background: #FFFFFF;
 }
 
-.btn-hero-sermon {
-  background: linear-gradient(135deg, rgba(15, 35, 56, 0.92) 0%, rgba(28, 61, 95, 0.92) 100%);
-  color: #FFFFFF;
-  min-height: 62px;
-  padding: 10px 26px 10px 14px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(253, 230, 138, 0.65);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
-  gap: 12px;
-  text-align: left;
-}
-
-.btn-hero-sermon:hover {
-  background: linear-gradient(135deg, #0F2338 0%, #16324F 100%);
-  border-color: #FDE68A;
-  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.36);
-}
-
-.hero-btn-play {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #F6CF65 0%, #D9A331 100%);
-  color: #0F2338;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  padding-left: 3px;
-  flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.btn-hero-pmm {
-  background: rgba(255, 255, 255, 0.94);
+.btn-hero-sermon,
+.btn-hero-pmm,
+.btn-hero-bible {
+  background: rgba(255, 255, 255, 0.95);
   color: var(--navy-dark);
   min-height: 62px;
   padding: 10px 26px 10px 12px;
@@ -660,10 +627,26 @@ button {
   text-align: left;
 }
 
-.btn-hero-pmm:hover {
+.btn-hero-sermon:hover,
+.btn-hero-pmm:hover,
+.btn-hero-bible:hover {
   background: #FFFFFF;
   border-color: var(--gold-border);
   box-shadow: 0 18px 38px rgba(15, 23, 42, 0.30);
+}
+
+.hero-btn-play {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #FDE68A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  padding-left: 3px;
+  flex-shrink: 0;
 }
 
 .hero-pmm-logo {
@@ -673,26 +656,6 @@ button {
   object-fit: cover;
   border: 1.5px solid rgba(22, 50, 79, 0.14);
   flex-shrink: 0;
-}
-
-.btn-hero-bible {
-  background: linear-gradient(135deg, rgba(254, 249, 231, 0.95) 0%, rgba(255, 255, 255, 0.95) 100%);
-  color: var(--navy-dark);
-  min-height: 62px;
-  padding: 10px 26px 10px 12px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(244, 197, 66, 0.75);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
-  gap: 12px;
-  text-align: left;
-}
-
-.btn-hero-bible:hover {
-  background: #FFFFFF;
-  border-color: #F4C542;
-  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.30);
 }
 
 .hero-btn-book {
