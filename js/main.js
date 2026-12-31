@@ -126,7 +126,7 @@
   let galleryPage = 1;
   const NEWS_PER_PAGE = 5;
   const BULLETINS_PER_PAGE = 6;
-  const PHOTOS_PER_PAGE = 9;
+  const PHOTOS_PER_PAGE = 18;
 
   const headerEl = document.getElementById('site-header');
   const mainNavEl = document.getElementById('main-nav');
