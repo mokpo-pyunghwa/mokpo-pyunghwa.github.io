@@ -1331,6 +1331,59 @@ button {
 /* ==========================================================================
    5. 교회 소개 · 2027년 비전 · 선교
    ========================================================================== */
+/* 교회 비전 블록 (한 줄 비전 + 평매묵·일상 영성 핵심 가치) */
+.church-vision-hero {
+  text-align: center;
+  padding: 44px 36px;
+  margin-bottom: 36px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F3 100%);
+  border: 1.5px solid var(--gold-border);
+  box-shadow: var(--shadow-md);
+}
+
+.church-vision-slogan {
+  margin: 10px 0 12px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 3vw, 2.05rem);
+  color: var(--navy-dark);
+  line-height: 1.45;
+}
+
+.church-vision-sub {
+  margin: 0 auto 30px;
+  max-width: 640px;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+.core-values-grid {
+  text-align: left;
+}
+
+.core-value-card {
+  padding: 26px 24px;
+  border-radius: var(--radius-md);
+  background: var(--bg-white);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.core-value-title {
+  margin: 12px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--navy-dark);
+  line-height: 1.4;
+}
+
+.core-value-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-body);
+  line-height: 1.68;
+}
+
 .vision-box {
   padding: 40px 34px;
   border-radius: var(--radius-lg);
