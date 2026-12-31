@@ -144,6 +144,7 @@
   const viewLinks = document.querySelectorAll('[data-view-link]');
   const meditationGridEl = document.getElementById('meditation-grid');
   const recentSermonsGridEl = document.getElementById('recent-sermons-grid');
+  const bibleMasteryGridEl = document.getElementById('bible-mastery-grid');
   const galleryVideoBoxEl = document.getElementById('gallery-video-box');
   const galleryPhotoGridEl = document.getElementById('gallery-photo-grid');
   const photoModalEl = document.getElementById('photo-modal');
@@ -226,7 +227,7 @@
     });
   }
 
-  const VALID_VIEWS = ['home', 'sermon', 'meditation', 'bulletin', 'news', 'gallery', 'about', 'worship'];
+  const VALID_VIEWS = ['home', 'sermon', 'bible', 'bulletin', 'news', 'gallery', 'about', 'worship'];
 
   function switchView(viewName, updateHash = true) {
     const target = VALID_VIEWS.includes(viewName) ? viewName : 'home';
@@ -619,7 +620,7 @@
           ${sermon.excerpt ? `<p class="home-sermon-excerpt">${escapeHtml(sermon.excerpt)}</p>` : ''}
           <div class="btn-row">
             <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">유튜브에서 설교 듣기 ↗</a>
-            <a href="#meditation" data-view-link="meditation" class="btn btn-soft">평매묵 5분 묵상 보기</a>
+            <a href="#bible" data-view-link="bible" class="btn btn-soft">성경통달하기 (9강)</a>
           </div>
         `;
         const homePlayBtn = homeSermonCardEl.querySelector('.sermon-thumb-btn');
@@ -938,6 +939,79 @@
     }, 1350);
   }
 
+  // 성경통달하기 9일 완성 시리즈 렌더링 (영구 박제)
+  function renderBibleMastery(bibleData) {
+    if (!bibleMasteryGridEl || !bibleData || !Array.isArray(bibleData.episodes)) return;
+
+    bibleMasteryGridEl.innerHTML = bibleData.episodes
+      .map((ep) => {
+        if (ep.videoId) {
+          const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ep.videoId)}`;
+          const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(ep.videoId)}/hqdefault.jpg`;
+          return `
+            <article class="meditation-card">
+              <div class="sermon-player-wrap" data-bible-day="${ep.day}" style="border-radius:0; box-shadow:none;">
+                <button type="button" class="sermon-thumb-btn bible-play-btn" data-video-id="${escapeHtml(ep.videoId)}" data-video-title="${escapeHtml(ep.title)}" aria-label="${escapeHtml(ep.title)} 바로 재생">
+                  <img src="${thumbUrl}" alt="${escapeHtml(ep.title)} 썸네일" loading="lazy" />
+                  <div class="sermon-thumb-overlay">
+                    <span class="play-circle" aria-hidden="true" style="width:48px;height:48px;font-size:1rem;">▶</span>
+                  </div>
+                </button>
+              </div>
+              <div class="meditation-card-body">
+                <div class="meditation-top">
+                  <span class="tag tag-gold">제${ep.day}강</span>
+                  <span class="scripture-text">${escapeHtml(ep.displayDate || '')}</span>
+                </div>
+                <h3 class="meditation-title">${escapeHtml(ep.title)}</h3>
+                <p class="meditation-desc">${escapeHtml(ep.summary || '')}</p>
+                <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="card-link">
+                  유튜브에서 크게 보기 ↗
+                </a>
+              </div>
+            </article>
+          `;
+        }
+
+        return `
+          <article class="meditation-card">
+            <div class="bible-upcoming-thumb">
+              <span class="bible-day-badge">제${ep.day}강 · 공개 예정</span>
+              <strong>${escapeHtml(ep.title)}</strong>
+              <span>${escapeHtml(ep.displayDate || '')} 공개</span>
+            </div>
+            <div class="meditation-card-body">
+              <div class="meditation-top">
+                <span class="tag tag-soft">공개 예정</span>
+                <span class="scripture-text">${escapeHtml(ep.displayDate || '')}</span>
+              </div>
+              <h3 class="meditation-title">${escapeHtml(ep.title)}</h3>
+              <p class="meditation-desc">${escapeHtml(ep.summary || '')}</p>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    bibleMasteryGridEl.querySelectorAll('.bible-play-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const vid = btn.getAttribute('data-video-id');
+        const title = btn.getAttribute('data-video-title');
+        const wrap = btn.closest('.sermon-player-wrap');
+        if (wrap && vid) {
+          wrap.innerHTML = `
+            <iframe
+              src="https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0"
+              title="${escapeHtml(title)}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          `;
+        }
+      });
+    });
+  }
+
   async function init() {
     initAppSplash();
     initHeaderScroll();
@@ -951,11 +1025,12 @@
     initAddressCopy();
     initPwaInstall();
 
-    const [newsData, bulletinData, videoData, galleryData] = await Promise.all([
+    const [newsData, bulletinData, videoData, galleryData, bibleData] = await Promise.all([
       loadJson('data/news.json', FALLBACK_NEWS),
       loadJson('data/bulletin.json', FALLBACK_BULLETINS),
       loadJson('data/videos.json', FALLBACK_VIDEOS),
-      loadJson('data/gallery.json', null)
+      loadJson('data/gallery.json', null),
+      loadJson('data/bible_mastery.json', null)
     ]);
 
     allNews = Array.isArray(newsData) ? newsData : FALLBACK_NEWS;
@@ -963,6 +1038,7 @@
     renderBulletins(Array.isArray(bulletinData) ? bulletinData : FALLBACK_BULLETINS);
     renderVideos(videoData);
     renderGallery(galleryData);
+    renderBibleMastery(bibleData);
   }
 
   document.addEventListener('DOMContentLoaded', init);

@@ -1199,6 +1199,42 @@ button {
   white-space: pre-line;
 }
 
+.bible-upcoming-thumb {
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #16324F 0%, #274C74 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px;
+  text-align: center;
+}
+
+.bible-day-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(244, 197, 66, 0.2);
+  border: 1px solid rgba(244, 197, 66, 0.55);
+  color: #FDE68A;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.bible-upcoming-thumb strong {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+}
+
+.bible-upcoming-thumb span {
+  font-size: 0.8rem;
+  color: #CBD5E1;
+}
+
 .meditation-card {
   display: flex;
   flex-direction: column;

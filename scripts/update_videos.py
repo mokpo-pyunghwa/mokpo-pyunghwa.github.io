@@ -19,6 +19,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 CHANNEL_URL = "https://www.youtube.com/@%ED%8F%89%EB%A7%A4%EB%AC%B5"
 LONGFORM_FEED_URL = "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFy3s12iYUP-836NzRQadOkQ"
 DATA_FILE = Path(r"d:\목포평화교회 홈페이지\data\videos.json")
+BIBLE_MASTERY_FILE = Path(r"d:\목포평화교회 홈페이지\data\bible_mastery.json")
 MAX_SERMONS = 6
 MAX_MEDITATIONS = 6
 SERMON_MIN_SECONDS = 900  # 15분 이상은 주일 설교로 분류
@@ -197,12 +198,41 @@ def main() -> None:
         [m.get("videoId") for m in new_meditations],
     )
 
-    if old_ids == new_ids and DATA_FILE.exists():
+    # 성경통달하기 9일 완성 시리즈 자동 영구 박제 (제목에 '통달' 포함 시 빈 회차에 자동 등록)
+    bible_updated = False
+    if BIBLE_MASTERY_FILE.exists():
+        try:
+            bdata = json.loads(BIBLE_MASTERY_FILE.read_text(encoding="utf-8"))
+            episodes = bdata.get("episodes", [])
+            existing_b_ids = {ep.get("videoId") for ep in episodes if ep.get("videoId")}
+            # 오래된 순으로 정렬해서 1강부터 순서대로 채움
+            bible_vids = [it for it in reversed(feed_items) if "통달" in it["title"] and it["videoId"] not in existing_b_ids]
+            for bv in bible_vids:
+                # 회차 번호(예: 1강, 2강, 1일차)가 제목에 있으면 해당 번호, 없으면 첫 빈 칸
+                day_m = re.search(r"([1-9])\s*(강|일|편|화)", bv["title"])
+                target_ep = None
+                if day_m:
+                    day_num = int(day_m.group(1))
+                    target_ep = next((ep for ep in episodes if ep.get("day") == day_num and not ep.get("videoId")), None)
+                if target_ep is None:
+                    target_ep = next((ep for ep in episodes if not ep.get("videoId")), None)
+                if target_ep is not None:
+                    target_ep["videoId"] = bv["videoId"]
+                    target_ep["title"] = re.sub(r"^\d{4}\.\d{2}\.\d{2}\.?\s*", "", bv["title"]).strip()
+                    target_ep["summary"] = clean_summary(bv["description"], "목포평화교회 성경통달하기 9일 완성 강의입니다.")
+                    bible_updated = True
+                    print(f"  [bible_mastery] 제{target_ep['day']}강 영구 등록: {target_ep['title']}")
+            if bible_updated:
+                BIBLE_MASTERY_FILE.write_text(json.dumps(bdata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        except Exception as ex:
+            print("bible_mastery update skipped:", ex)
+
+    if old_ids == new_ids and not bible_updated and DATA_FILE.exists():
         print("STATUS: NO_CHANGE")
         return
 
     DATA_FILE.write_text(json.dumps(new_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"STATUS: UPDATED (주일 설교 {len(recent_sermons)}편 + 평매묵 {len(new_meditations)}편)")
+    print(f"STATUS: UPDATED (주일 설교 {len(recent_sermons)}편 + 평매묵 {len(new_meditations)}편 + 성경통달하기갱신={bible_updated})")
 
 
 if __name__ == "__main__":

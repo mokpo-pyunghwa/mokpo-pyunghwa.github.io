@@ -1,5 +1,5 @@
 // 목포평화교회 PWA 서비스 워커 (항상 최신 HTML/JSON 우선 반영)
-const CACHE_NAME = 'mokpo-pyunghwa-v9';
+const CACHE_NAME = 'mokpo-pyunghwa-v10';
 const CORE_ASSETS = [
   './manifest.webmanifest',
   './images/church-logo.png',
