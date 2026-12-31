@@ -14,11 +14,22 @@
   <link rel="icon" type="image/png" href="images/church-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <!-- 앱 시작 시 부드러운 환영 스플래시 화면 (세션당 최초 1회) -->
+  <div class="app-splash" id="app-splash" aria-hidden="true">
+    <div class="app-splash-inner">
+      <img src="images/church-logo.png" alt="목포평화교회" class="app-splash-logo" />
+      <div class="app-splash-line"></div>
+      <p class="app-splash-sub">기쁨 · 나눔 · 회복이 있는</p>
+      <h2 class="app-splash-title">목포평화교회에<br />오신 것을 환영합니다</h2>
+      <p class="app-splash-verse">“기대하고 예배드리면 기대 이상으로 부어주신다.”</p>
+    </div>
+  </div>
+
   <a class="skip-link" href="#main-content">본문으로 바로가기</a>
 
   <!-- 상단 화이트 고정 헤더 -->

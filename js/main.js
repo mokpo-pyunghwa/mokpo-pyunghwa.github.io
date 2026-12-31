@@ -900,7 +900,26 @@
     });
   }
 
+  // 앱 시작 환영 스플래시 (세션당 최초 1회 부드럽게 표시 후 사라짐)
+  function initAppSplash() {
+    const splashEl = document.getElementById('app-splash');
+    if (!splashEl) return;
+
+    if (sessionStorage.getItem('mph_splash_shown') === '1') {
+      splashEl.classList.add('is-hidden');
+      splashEl.remove();
+      return;
+    }
+
+    sessionStorage.setItem('mph_splash_shown', '1');
+    setTimeout(() => {
+      splashEl.classList.add('is-hidden');
+      setTimeout(() => splashEl.remove(), 600);
+    }, 1350);
+  }
+
   async function init() {
+    initAppSplash();
     initHeaderScroll();
     initMobileMenu();
     initViewRouter();
