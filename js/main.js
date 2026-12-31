@@ -132,6 +132,15 @@
   const viewLinks = document.querySelectorAll('[data-view-link]');
   const meditationGridEl = document.getElementById('meditation-grid');
   const recentSermonsGridEl = document.getElementById('recent-sermons-grid');
+  const galleryVideoBoxEl = document.getElementById('gallery-video-box');
+  const galleryPhotoGridEl = document.getElementById('gallery-photo-grid');
+  const photoModalEl = document.getElementById('photo-modal');
+  const photoModalImgEl = document.getElementById('photo-modal-img');
+  const photoModalCatEl = document.getElementById('photo-modal-cat');
+  const photoModalDateEl = document.getElementById('photo-modal-date');
+  const photoModalTitleEl = document.getElementById('photo-modal-title');
+  const photoModalCaptionEl = document.getElementById('photo-modal-caption');
+  const photoModalCloseBtn = document.getElementById('photo-modal-close');
   const sermonPlayerWrapEl = document.getElementById('sermon-player-wrap');
   const sermonBadgeEl = document.getElementById('sermon-badge');
   const sermonDateEl = document.getElementById('sermon-date');
@@ -205,7 +214,7 @@
     });
   }
 
-  const VALID_VIEWS = ['home', 'sermon', 'meditation', 'bulletin', 'news', 'about', 'worship'];
+  const VALID_VIEWS = ['home', 'sermon', 'meditation', 'bulletin', 'news', 'gallery', 'about', 'worship'];
 
   function switchView(viewName, updateHash = true) {
     const target = VALID_VIEWS.includes(viewName) ? viewName : 'home';
@@ -665,26 +674,152 @@
     }
   }
 
+  // 교회 앨범(영상 + 사진 + 라이트박스) 렌더링
+  function openPhotoModal(photo) {
+    if (!photoModalEl) return;
+    photoModalImgEl.src = photo.src;
+    photoModalImgEl.alt = photo.title;
+    photoModalCatEl.textContent = photo.category || '교회';
+    photoModalDateEl.textContent = photo.date || '';
+    photoModalTitleEl.textContent = photo.title || '';
+    photoModalCaptionEl.textContent = photo.caption || '';
+    photoModalEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePhotoModal() {
+    if (!photoModalEl) return;
+    photoModalEl.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function initPhotoModal() {
+    if (!photoModalEl) return;
+    if (photoModalCloseBtn) photoModalCloseBtn.addEventListener('click', closePhotoModal);
+    photoModalEl.addEventListener('click', (e) => {
+      if (e.target === photoModalEl) closePhotoModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !photoModalEl.hidden) closePhotoModal();
+    });
+  }
+
+  function renderGallery(galleryData) {
+    if (!galleryData) return;
+    const vid = galleryData.featuredVideo;
+    if (galleryVideoBoxEl && vid) {
+      if (vid.videoId) {
+        const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(vid.videoId)}`;
+        const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(vid.videoId)}/hqdefault.jpg`;
+        galleryVideoBoxEl.innerHTML = `
+          <article class="gallery-video-card">
+            <div class="sermon-player-wrap" id="gallery-video-player">
+              <button type="button" class="sermon-thumb-btn" aria-label="${escapeHtml(vid.title)} 바로 재생">
+                <img src="${thumbUrl}" alt="${escapeHtml(vid.title)} 썸네일" loading="lazy" />
+                <div class="sermon-thumb-overlay">
+                  <span class="play-circle" aria-hidden="true">▶</span>
+                  <span class="thumb-caption">홈페이지에서 바로 재생하기</span>
+                </div>
+              </button>
+            </div>
+            <div>
+              <div class="meta-row">
+                <span class="tag tag-gold">교회 대표 영상</span>
+                <span class="meta-date">${escapeHtml(vid.date || '')}</span>
+              </div>
+              <h2 class="sermon-title">${escapeHtml(vid.title)}</h2>
+              <p class="sermon-excerpt">${escapeHtml(vid.description || '')}</p>
+              <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">유튜브에서 크게 보기 ↗</a>
+            </div>
+          </article>
+        `;
+        const gPlay = galleryVideoBoxEl.querySelector('.sermon-thumb-btn');
+        const gWrap = document.getElementById('gallery-video-player');
+        if (gPlay && gWrap) {
+          gPlay.addEventListener('click', () => {
+            gWrap.innerHTML = `
+              <iframe
+                src="https://www.youtube.com/embed/${encodeURIComponent(vid.videoId)}?autoplay=1&rel=0"
+                title="${escapeHtml(vid.title)}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            `;
+          });
+        }
+      } else {
+        galleryVideoBoxEl.innerHTML = `
+          <article class="gallery-video-card">
+            <div class="gallery-video-placeholder">
+              <span class="tag tag-gold">COMING SOON</span>
+              <strong>${escapeHtml(vid.title)}</strong>
+              <span>유튜브 업로드 후 바로 재생되도록 연결될 예정입니다.</span>
+            </div>
+            <div>
+              <div class="meta-row">
+                <span class="tag tag-gold">교회 대표 영상</span>
+                <span class="meta-date">${escapeHtml(vid.date || '')}</span>
+              </div>
+              <h2 class="sermon-title">${escapeHtml(vid.title)}</h2>
+              <p class="sermon-excerpt">${escapeHtml(vid.description || '')}</p>
+            </div>
+          </article>
+        `;
+      }
+    }
+
+    if (galleryPhotoGridEl && Array.isArray(galleryData.photos)) {
+      const photos = galleryData.photos;
+      galleryPhotoGridEl.innerHTML = photos
+        .map((p, idx) => `
+          <button type="button" class="gallery-photo-card" data-photo-idx="${idx}">
+            <div class="gallery-photo-thumb">
+              <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+            </div>
+            <div class="gallery-photo-body">
+              <div class="meditation-top" style="margin-bottom:4px;">
+                <span class="tag tag-soft">${escapeHtml(p.category || '교회')}</span>
+                <span class="scripture-text">${escapeHtml(p.date || '')}</span>
+              </div>
+              <h3 class="gallery-photo-title">${escapeHtml(p.title)}</h3>
+              <p class="gallery-photo-caption">${escapeHtml(p.caption || '')}</p>
+            </div>
+          </button>
+        `)
+        .join('');
+
+      galleryPhotoGridEl.querySelectorAll('.gallery-photo-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-photo-idx'));
+          if (photos[idx]) openPhotoModal(photos[idx]);
+        });
+      });
+    }
+  }
+
   async function init() {
     initHeaderScroll();
     initMobileMenu();
     initViewRouter();
     initFontSizeToggle();
     initNewsModal();
+    initPhotoModal();
     initNewsFilters();
     initAddressCopy();
     initPwaInstall();
 
-    const [newsData, bulletinData, videoData] = await Promise.all([
+    const [newsData, bulletinData, videoData, galleryData] = await Promise.all([
       loadJson('data/news.json', FALLBACK_NEWS),
       loadJson('data/bulletin.json', FALLBACK_BULLETINS),
-      loadJson('data/videos.json', FALLBACK_VIDEOS)
+      loadJson('data/videos.json', FALLBACK_VIDEOS),
+      loadJson('data/gallery.json', null)
     ]);
 
     allNews = Array.isArray(newsData) ? newsData : FALLBACK_NEWS;
     renderNews();
     renderBulletins(Array.isArray(bulletinData) ? bulletinData : FALLBACK_BULLETINS);
     renderVideos(videoData);
+    renderGallery(galleryData);
   }
 
   document.addEventListener('DOMContentLoaded', init);

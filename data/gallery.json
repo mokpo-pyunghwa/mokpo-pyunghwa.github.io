@@ -1,0 +1,58 @@
+{
+  "featuredVideo": {
+    "videoId": "",
+    "title": "2026 목포평화교회 연말영상",
+    "date": "2026년 12월",
+    "description": "2026년 한 해 동안 목포평화교회와 함께하신 하나님의 은혜와 기쁨·나눔·회복의 발자취를 담았습니다."
+  },
+  "photos": [
+    {
+      "id": "photo-01",
+      "src": "images/gallery/2026-mission-choir.jpg",
+      "title": "선교부 헌신예배 특송",
+      "date": "2026.12.13",
+      "category": "찬양 · 예배",
+      "caption": "선교부 헌신예배에서 하나님께 감사와 영광을 올려드린 특송 모습입니다."
+    },
+    {
+      "id": "photo-02",
+      "src": "images/gallery/2026-thanksgiving-choir.jpg",
+      "title": "추수감사주일 특송 찬양",
+      "date": "2026.11.22",
+      "category": "찬양 · 예배",
+      "caption": "한 해의 풍성한 은혜를 찬양으로 고백한 추수감사주일 특송입니다."
+    },
+    {
+      "id": "photo-03",
+      "src": "images/gallery/2026-officers-choir.jpg",
+      "title": "임직자 헌신예배 특송",
+      "date": "2026.06.14",
+      "category": "찬양 · 예배",
+      "caption": "교회를 충성되이 섬기는 임직자분들이 한마음으로 올려드린 찬양입니다."
+    },
+    {
+      "id": "photo-04",
+      "src": "images/gallery/2026-thanksgiving-altar.jpg",
+      "title": "2026 추수감사주일 강단",
+      "date": "2026.11",
+      "category": "강단",
+      "caption": "감사의 열매와 꽃으로 아름답게 단장된 목포평화교회 추수감사주일 강단입니다."
+    },
+    {
+      "id": "photo-05",
+      "src": "images/gallery/newyear-altar-flower.jpg",
+      "title": "송구영신 & 신년감사예배 강단",
+      "date": "송구영신 · 신년",
+      "category": "강단",
+      "caption": "새해의 은혜를 사모하며 정성껏 준비한 송구영신 및 신년감사예배 강단 꽃꽂이입니다."
+    },
+    {
+      "id": "photo-06",
+      "src": "images/gallery/sunday-altar-flower.jpg",
+      "title": "주일예배 강단 꽃꽂이",
+      "date": "주일예배",
+      "category": "강단",
+      "caption": "매주 예배의 자리를 환하게 밝혀주는 목포평화교회 강단 꽃꽂이입니다."
+    }
+  ]
+}
