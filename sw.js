@@ -1,10 +1,6 @@
-// 목포평화교회 PWA 서비스 워커 (Network-First: 항상 최신 주보·소식 반영)
-const CACHE_NAME = 'mokpo-pyunghwa-v7';
+// 목포평화교회 PWA 서비스 워커 (항상 최신 HTML/JSON 우선 반영)
+const CACHE_NAME = 'mokpo-pyunghwa-v8';
 const CORE_ASSETS = [
-  './',
-  './index.html',
-  './css/style.css',
-  './js/main.js',
   './manifest.webmanifest',
   './images/church-logo.png',
   './images/app-icon-192.png'
@@ -31,7 +27,30 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // 항상 네트워크에서 최신 버전을 먼저 받고, 오프라인일 때만 캐시 사용
+  const isDocOrData =
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.json') ||
+    url.pathname === '/';
+
+  // HTML/CSS/JS/JSON은 브라우저 캐시를 건너뛰고 항상 최신본을 가져옴
+  if (isDocOrData) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' })
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((response) => {
