@@ -675,6 +675,43 @@ button {
   flex-shrink: 0;
 }
 
+.btn-hero-bible {
+  background: linear-gradient(135deg, rgba(254, 249, 231, 0.95) 0%, rgba(255, 255, 255, 0.95) 100%);
+  color: var(--navy-dark);
+  min-height: 62px;
+  padding: 10px 26px 10px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(244, 197, 66, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+  gap: 12px;
+  text-align: left;
+}
+
+.btn-hero-bible:hover {
+  background: #FFFFFF;
+  border-color: #F4C542;
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.30);
+}
+
+.hero-btn-book {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #FDE68A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hero-btn-book svg {
+  width: 19px;
+  height: 19px;
+}
+
 .hero-btn-text {
   display: flex;
   flex-direction: column;
