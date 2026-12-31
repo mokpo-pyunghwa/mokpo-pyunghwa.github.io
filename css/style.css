@@ -152,13 +152,20 @@ button {
   display: grid;
   grid-template-columns: 1.25fr 0.85fr;
   gap: 26px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .summary-stack {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  height: 100%;
+}
+
+.summary-stack > .summary-panel:last-child {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .summary-panel {
@@ -175,6 +182,20 @@ button {
   border: 1.5px solid var(--gold-border);
   border-top: 5px solid var(--navy);
   box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#home-sermon-card {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+#home-sermon-card .btn-row {
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 .summary-panel-head {
