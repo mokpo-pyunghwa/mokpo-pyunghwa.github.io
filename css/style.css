@@ -904,6 +904,10 @@ button {
   gap: 22px;
 }
 
+.card-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .card-grid-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -1960,6 +1964,7 @@ button {
   .sermon-spotlight,
   .board-layout,
   .home-summary-grid,
+  .card-grid-2,
   .card-grid-3,
   .location-grid,
   .footer-inner {
