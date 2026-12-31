@@ -120,13 +120,12 @@
   let allBulletins = [];
   let allPhotos = [];
   let activeCategory = '전체';
-  let activeGalleryYear = '전체';
+  let activeGalleryYear = '2026';
   let newsPage = 1;
   let bulletinPage = 1;
-  let galleryPage = 1;
+  const GALLERY_YEARS = ['2026', '2025', '2024', '2023', '2019'];
   const NEWS_PER_PAGE = 5;
   const BULLETINS_PER_PAGE = 6;
-  const PHOTOS_PER_PAGE = 18;
 
   const headerEl = document.getElementById('site-header');
   const mainNavEl = document.getElementById('main-nav');
@@ -839,11 +838,23 @@
     }
   }
 
+  function setGalleryYear(year, shouldScroll = false) {
+    activeGalleryYear = year;
+    galleryYearFilterBtns.forEach((b) => {
+      const isActive = b.getAttribute('data-year') === activeGalleryYear;
+      b.classList.toggle('is-active', isActive);
+      b.setAttribute('aria-selected', String(isActive));
+    });
+    renderGalleryPhotos();
+    if (shouldScroll && galleryPhotoGridEl) {
+      const filterBar = document.getElementById('gallery-year-filters');
+      (filterBar || galleryPhotoGridEl).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   function renderGalleryPhotos() {
     if (!galleryPhotoGridEl) return;
-    const filtered = activeGalleryYear === '전체'
-      ? allPhotos
-      : allPhotos.filter((p) => String(p.year) === activeGalleryYear);
+    const filtered = allPhotos.filter((p) => String(p.year) === activeGalleryYear);
 
     if (!filtered.length) {
       galleryPhotoGridEl.innerHTML = '<p class="empty-text">해당 연도에 등록된 사진이 없습니다.</p>';
@@ -851,12 +862,9 @@
       return;
     }
 
-    const start = (galleryPage - 1) * PHOTOS_PER_PAGE;
-    const paged = filtered.slice(start, start + PHOTOS_PER_PAGE);
-
-    galleryPhotoGridEl.innerHTML = paged
+    galleryPhotoGridEl.innerHTML = filtered
       .map((p, idx) => `
-        <button type="button" class="gallery-photo-card" data-photo-idx="${start + idx}">
+        <button type="button" class="gallery-photo-card" data-photo-idx="${idx}">
           <div class="gallery-photo-thumb">
             <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" loading="lazy" />
           </div>
@@ -879,23 +887,35 @@
       });
     });
 
-    renderPagination(galleryPaginationEl, galleryPage, filtered.length, PHOTOS_PER_PAGE, (p) => {
-      galleryPage = p;
-      renderGalleryPhotos();
-    });
+    // 하단 연도별 장 이동 버튼
+    if (galleryPaginationEl) {
+      const curIdx = GALLERY_YEARS.indexOf(activeGalleryYear);
+      const prevYear = curIdx > 0 ? GALLERY_YEARS[curIdx - 1] : null;
+      const nextYear = curIdx >= 0 && curIdx < GALLERY_YEARS.length - 1 ? GALLERY_YEARS[curIdx + 1] : null;
+
+      let navHtml = `<button type="button" class="page-btn" data-jump-year="${prevYear || ''}" ${prevYear ? '' : 'disabled'}>◀ ${prevYear ? prevYear + '년' : '최신'}</button>`;
+      navHtml += GALLERY_YEARS.map((yr) => `
+        <button type="button" class="page-btn ${yr === activeGalleryYear ? 'is-active' : ''}" data-jump-year="${yr}">${yr}년</button>
+      `).join('');
+      navHtml += `<button type="button" class="page-btn" data-jump-year="${nextYear || ''}" ${nextYear ? '' : 'disabled'}>${nextYear ? nextYear + '년' : '처음'} ▶</button>`;
+
+      galleryPaginationEl.innerHTML = navHtml;
+      galleryPaginationEl.querySelectorAll('.page-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetYr = btn.getAttribute('data-jump-year');
+          if (targetYr && targetYr !== activeGalleryYear) {
+            setGalleryYear(targetYr, true);
+          }
+        });
+      });
+    }
   }
 
   function initGalleryYearFilters() {
     galleryYearFilterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeGalleryYear = btn.getAttribute('data-year') || '전체';
-        galleryPage = 1;
-        galleryYearFilterBtns.forEach((b) => {
-          const isActive = b === btn;
-          b.classList.toggle('is-active', isActive);
-          b.setAttribute('aria-selected', String(isActive));
-        });
-        renderGalleryPhotos();
+        const targetYr = btn.getAttribute('data-year') || '2026';
+        setGalleryYear(targetYr, false);
       });
     });
   }
