@@ -122,26 +122,27 @@ def main() -> None:
             sermons.append(it)
         else:
             meditations.append(it)
-        if len(sermons) >= MAX_SERMONS and len(meditations) >= MAX_MEDITATIONS:
-            break
 
-    # 최신 주일 설교 6편 구성
+    # 주일 설교 누적 보관 (개수 제한 없이 기존 설교 + 새 설교 병합, 최신순 정렬)
     prev_sermon = existing.get("featuredSermon", {})
     prev_sermon_map = {s["videoId"]: s for s in existing.get("recentSermons", []) if "videoId" in s}
-    recent_sermons = []
-    for s in sermons[:MAX_SERMONS]:
-        if s["videoId"] in prev_sermon_map:
-            recent_sermons.append(prev_sermon_map[s["videoId"]])
-        else:
+    merged_sermon_map = dict(prev_sermon_map)
+    for s in sermons:
+        if s["videoId"] not in merged_sermon_map:
             clean_title = re.sub(r"^\d{4}\.\d{2}\.\d{2}\.?\s*", "", s["title"]).strip()
             mins = max(1, round(s["durationSec"] / 60)) if s["durationSec"] else 25
-            recent_sermons.append({
+            merged_sermon_map[s["videoId"]] = {
                 "videoId": s["videoId"],
                 "date": s["date"],
                 "label": f"주일 설교 · {mins}분",
                 "title": clean_title,
                 "summary": clean_summary(s["description"], "목포평화교회 주일예배 생명의 말씀을 함께 나눕니다."),
-            })
+            }
+    recent_sermons = sorted(
+        merged_sermon_map.values(),
+        key=lambda x: x.get("date", ""),
+        reverse=True,
+    )
 
     if sermons:
         top = sermons[0]

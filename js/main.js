@@ -121,11 +121,14 @@
   let allPhotos = [];
   let activeCategory = '전체';
   let activeGalleryYear = '2026';
+  let allSermons = [];
   let newsPage = 1;
   let bulletinPage = 1;
+  let sermonPage = 1;
   const GALLERY_YEARS = ['2026', '2025', '2024', '2023', '2022', '2019', '2018', '2017', '2016', '2015', '2014', '2013'];
   const NEWS_PER_PAGE = 5;
   const BULLETINS_PER_PAGE = 6;
+  const SERMONS_PER_PAGE = 9;
 
   const headerEl = document.getElementById('site-header');
   const mainNavEl = document.getElementById('main-nav');
@@ -144,6 +147,7 @@
   const viewLinks = document.querySelectorAll('[data-view-link]');
   const meditationGridEl = document.getElementById('meditation-grid');
   const recentSermonsGridEl = document.getElementById('recent-sermons-grid');
+  const sermonPaginationEl = document.getElementById('sermon-pagination');
   const bibleMasteryGridEl = document.getElementById('bible-mastery-grid');
   const galleryVideoBoxEl = document.getElementById('gallery-video-box');
   const galleryPhotoGridEl = document.getElementById('gallery-photo-grid');
@@ -696,13 +700,47 @@
     }
 
     if (recentSermonsGridEl && Array.isArray(data.recentSermons) && data.recentSermons.length) {
-      renderVideoCardGrid(recentSermonsGridEl, data.recentSermons, '주일 설교');
+      allSermons = data.recentSermons;
+      renderSermonPage();
     }
 
     if (meditationGridEl) {
       const items = Array.isArray(data.meditations) ? data.meditations : FALLBACK_VIDEOS.meditations;
       renderVideoCardGrid(meditationGridEl, items, '5분 묵상');
     }
+  }
+
+  function renderSermonPage() {
+    if (!recentSermonsGridEl) return;
+    const totalPages = Math.max(1, Math.ceil(allSermons.length / SERMONS_PER_PAGE));
+    if (sermonPage > totalPages) sermonPage = totalPages;
+    const start = (sermonPage - 1) * SERMONS_PER_PAGE;
+    const pageItems = allSermons.slice(start, start + SERMONS_PER_PAGE);
+    renderVideoCardGrid(recentSermonsGridEl, pageItems, '주일 설교');
+
+    if (!sermonPaginationEl) return;
+    if (totalPages <= 1) {
+      sermonPaginationEl.innerHTML = '';
+      return;
+    }
+    let html = `<button type="button" class="page-btn" data-sermon-page="${sermonPage - 1}" ${sermonPage === 1 ? 'disabled' : ''}>◀ 이전</button>`;
+    for (let i = 1; i <= totalPages; i++) {
+      html += `<button type="button" class="page-btn ${i === sermonPage ? 'is-active' : ''}" data-sermon-page="${i}">${i}</button>`;
+    }
+    html += `<button type="button" class="page-btn" data-sermon-page="${sermonPage + 1}" ${sermonPage === totalPages ? 'disabled' : ''}>다음 ▶</button>`;
+    sermonPaginationEl.innerHTML = html;
+
+    sermonPaginationEl.querySelectorAll('.page-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.getAttribute('data-sermon-page'));
+        if (next >= 1 && next <= totalPages && next !== sermonPage) {
+          sermonPage = next;
+          renderSermonPage();
+          const anchor = document.getElementById('sermon-archive');
+          if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
   }
 
   // PWA 서비스 워커 등록 및 앱 설치 버튼 처리
