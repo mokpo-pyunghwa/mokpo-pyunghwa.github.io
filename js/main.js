@@ -220,8 +220,21 @@
     });
 
     mainNavEl.querySelectorAll('.nav-link').forEach((link) => {
-      link.addEventListener('click', () => {
+      link.addEventListener('click', (e) => {
+        if (window.innerWidth <= 960 && link.hasAttribute('data-dd-toggle')) {
+          const item = link.closest('.nav-item');
+          if (item && !item.classList.contains('is-open')) {
+            e.preventDefault();
+            e.stopPropagation();
+            mainNavEl.querySelectorAll('.nav-item.is-open').forEach((o) => {
+              if (o !== item) o.classList.remove('is-open');
+            });
+            item.classList.add('is-open');
+            return;
+          }
+        }
         mainNavEl.classList.remove('is-open');
+        mainNavEl.querySelectorAll('.nav-item.is-open').forEach((o) => o.classList.remove('is-open'));
         menuToggleBtn.setAttribute('aria-expanded', 'false');
       });
     });
