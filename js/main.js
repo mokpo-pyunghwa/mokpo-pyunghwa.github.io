@@ -1032,6 +1032,77 @@
     if (aboutSub && sub) aboutSub.textContent = sub;
   }
 
+  // 홈 주보 요약 (1월 중보기도제목, 성경일독 주간계획, 예배섬김위원, 월별 행사 계획)
+  function renderHomeBulletinInfo(hb) {
+    if (!hb) return;
+
+    const prayerTitleEl = document.getElementById('home-prayer-title');
+    const prayerListEl = document.getElementById('home-prayer-list');
+    if (prayerTitleEl && hb.prayerTitle) prayerTitleEl.textContent = hb.prayerTitle;
+    if (prayerListEl && Array.isArray(hb.prayers)) {
+      prayerListEl.innerHTML = hb.prayers
+        .map((p, idx) => `<li><span class="prayer-num">${idx + 1}</span><span>${escapeHtml(p)}</span></li>`)
+        .join('');
+    }
+
+    const bibleLabelEl = document.getElementById('home-bible-label');
+    const bibleGridEl = document.getElementById('home-bible-grid');
+    if (bibleLabelEl && hb.biblePlanLabel) bibleLabelEl.textContent = hb.biblePlanLabel;
+    if (bibleGridEl && Array.isArray(hb.biblePlan)) {
+      bibleGridEl.innerHTML = hb.biblePlan
+        .map((item) => `
+          <div class="bible-day-cell ${escapeHtml(item.type || '')}">
+            <span class="day">${escapeHtml(item.day)}</span>
+            <span class="range">${escapeHtml(item.range)}</span>
+          </div>
+        `)
+        .join('');
+    }
+
+    const basisEl = document.getElementById('home-basis-date');
+    if (basisEl && hb.basisDate) basisEl.textContent = hb.basisDate;
+
+    const servantsTitleEl = document.getElementById('home-servants-title');
+    const servantsBoxEl = document.getElementById('home-servants-box');
+    if (servantsTitleEl && hb.servantsTitle) servantsTitleEl.textContent = hb.servantsTitle;
+    if (servantsBoxEl && hb.servants) {
+      const sv = hb.servants;
+      const headHtml = (sv.weeks || []).map((w) => `<th>${escapeHtml(w)}</th>`).join('');
+      const rowsHtml = (sv.rows || [])
+        .map((r) => `<tr><th>${escapeHtml(r.role)}</th>${(r.names || []).map((n) => `<td>${escapeHtml(n)}</td>`).join('')}</tr>`)
+        .join('');
+      servantsBoxEl.innerHTML = `
+        <div class="servant-table-wrap">
+          <table class="servant-table">
+            <thead><tr><th>구분</th>${headHtml}</tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="servant-note-row">
+          <span><strong>헌금위원</strong>${escapeHtml(sv.offeringOfficer || '')}</span>
+          <span><strong>안내위원</strong>${escapeHtml(sv.usher || '')}</span>
+          <span><strong>청소</strong>${escapeHtml(sv.cleaning || '')}</span>
+        </div>
+      `;
+    }
+
+    const schedTitleEl = document.getElementById('home-schedule-title');
+    const schedBoxEl = document.getElementById('home-schedule-box');
+    if (schedTitleEl && hb.scheduleTitle) schedTitleEl.textContent = hb.scheduleTitle;
+    if (schedBoxEl && Array.isArray(hb.months)) {
+      schedBoxEl.innerHTML = hb.months
+        .map((m) => `
+          <div class="plan-month-box">
+            <h3 class="plan-month-title">${escapeHtml(m.label)}</h3>
+            <ul class="plan-list">
+              ${(m.items || []).map((it) => `<li><span class="plan-day">${escapeHtml(it.day)}</span><span>${escapeHtml(it.text)}</span></li>`).join('')}
+            </ul>
+          </div>
+        `)
+        .join('');
+    }
+  }
+
   async function init() {
     initAppSplash();
     initHeaderScroll();
@@ -1045,13 +1116,14 @@
     initAddressCopy();
     initPwaInstall();
 
-    const [newsData, bulletinData, videoData, galleryData, bibleData, siteData] = await Promise.all([
+    const [newsData, bulletinData, videoData, galleryData, bibleData, siteData, homeBulletinData] = await Promise.all([
       loadJson('data/news.json', FALLBACK_NEWS),
       loadJson('data/bulletin.json', FALLBACK_BULLETINS),
       loadJson('data/videos.json', FALLBACK_VIDEOS),
       loadJson('data/gallery.json', null),
       loadJson('data/bible_mastery.json', null),
-      loadJson('data/site.json', null)
+      loadJson('data/site.json', null),
+      loadJson('data/home_bulletin.json', null)
     ]);
 
     allNews = Array.isArray(newsData) ? newsData : FALLBACK_NEWS;
@@ -1061,6 +1133,7 @@
     renderVideos(videoData);
     renderGallery(galleryData);
     renderBibleMastery(bibleData);
+    renderHomeBulletinInfo(homeBulletinData);
   }
 
   document.addEventListener('DOMContentLoaded', init);

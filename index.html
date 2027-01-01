@@ -239,7 +239,7 @@
         </div>
       </section>
 
-      <!-- 홈 핵심 요약 (최신 설교 1개 + 이번 주 주보 1개 + 최신 소식 3개) -->
+      <!-- 홈 핵심 요약 (위: 주일 설교 + 최근 소식·중보기도·성경일독 / 아래: 예배섬김위원 + 월별 행사 계획) -->
       <section class="section section-ivory home-summary-section">
         <div class="container">
           <div class="home-summary-grid">
@@ -257,32 +257,62 @@
               </div>
             </div>
 
-            <!-- 오른쪽: 이번 주 주보 & 최신 소식 요약 -->
-            <div class="summary-stack">
-              <div class="summary-panel">
-                <div class="summary-panel-head">
-                  <div>
-                    <p class="section-kicker">THIS WEEK</p>
-                    <h2 class="summary-title">이번 주 주보</h2>
-                  </div>
-                  <a href="#bulletin" data-view-link="bulletin" class="text-link">지난 주보 →</a>
-                </div>
-                <div id="home-bulletin-card">
-                  <p class="loading-text">주보를 불러오는 중입니다...</p>
-                </div>
-              </div>
-
-              <div class="summary-panel">
-                <div class="summary-panel-head">
-                  <div>
-                    <p class="section-kicker">CHURCH NEWS</p>
-                    <h2 class="summary-title">최근 교회 소식</h2>
-                  </div>
-                  <a href="#news" data-view-link="news" class="text-link">소식 전체 →</a>
+            <!-- 오른쪽: 최근 교회 소식 + 1월 중보기도제목 + 성경일독 주간 계획 -->
+            <div class="right-summary-card">
+              <div class="mini-block">
+                <div class="mini-head">
+                  <h2 class="mini-title">최근 교회 소식</h2>
+                  <a href="#news" data-view-link="news" class="mini-more">소식 전체 →</a>
                 </div>
                 <div class="home-news-list" id="home-news-list">
                   <p class="loading-text">교회 소식을 불러오는 중입니다...</p>
                 </div>
+              </div>
+
+              <div class="mini-block">
+                <div class="mini-head">
+                  <h2 class="mini-title" id="home-prayer-title">1월 중보기도제목</h2>
+                </div>
+                <ul class="prayer-mini-list" id="home-prayer-list">
+                  <li class="loading-text">중보기도 제목을 불러오는 중입니다...</li>
+                </ul>
+              </div>
+
+              <div class="mini-block">
+                <div class="mini-head">
+                  <h2 class="mini-title">성경일독 주간 계획</h2>
+                  <span class="simple-date" id="home-bible-label">1월 1주</span>
+                </div>
+                <div class="bible-week-grid" id="home-bible-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 하단 2단: 예배섬김위원 + 월별 행사 계획(1·2월) -->
+          <div class="home-lower-grid">
+            <div class="summary-panel">
+              <div class="summary-panel-head">
+                <div>
+                  <p class="section-kicker">WORSHIP SERVANTS</p>
+                  <h2 class="summary-title" id="home-servants-title">1월 예배 섬김 위원</h2>
+                </div>
+                <span class="simple-date" id="home-basis-date"></span>
+              </div>
+              <div id="home-servants-box">
+                <p class="loading-text">예배 섬김 위원을 불러오는 중입니다...</p>
+              </div>
+            </div>
+
+            <div class="summary-panel">
+              <div class="summary-panel-head">
+                <div>
+                  <p class="section-kicker">MONTHLY SCHEDULE</p>
+                  <h2 class="summary-title" id="home-schedule-title">월별 행사 계획 (1·2월)</h2>
+                </div>
+                <a href="#bulletin" data-view-link="bulletin" class="text-link">주보 보기 →</a>
+              </div>
+              <div class="plan-two-col" id="home-schedule-box">
+                <p class="loading-text">월별 행사 계획을 불러오는 중입니다...</p>
               </div>
             </div>
           </div>

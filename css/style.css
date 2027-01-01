@@ -371,6 +371,249 @@ button {
   margin-bottom: 24px;
 }
 
+/* 홈 우측 통합 카드 (최근 소식 · 중보기도 · 성경일독) */
+.right-summary-card {
+  padding: 26px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-white);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  height: 100%;
+}
+
+.mini-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini-block + .mini-block {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  color: var(--navy-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-title::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--gold);
+  display: inline-block;
+}
+
+.mini-more,
+.simple-date {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.mini-more {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.mini-more:hover {
+  text-decoration: underline;
+}
+
+.prayer-mini-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-body);
+  line-height: 1.5;
+}
+
+.prayer-mini-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.prayer-num {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--navy-soft);
+  color: var(--navy);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.bible-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.bible-day-cell {
+  text-align: center;
+  padding: 7px 2px;
+  border-radius: 8px;
+  background: var(--bg-ivory);
+  border: 1px solid var(--border-soft);
+  line-height: 1.3;
+}
+
+.bible-day-cell .day {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.bible-day-cell.sat .day { color: #2563EB; }
+.bible-day-cell.sun .day { color: #DC2626; }
+
+.bible-day-cell .range {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--navy-dark);
+  white-space: nowrap;
+}
+
+/* 홈 하단 2단 (예배섬김위원 · 월별 행사 계획) */
+.home-lower-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 24px;
+  align-items: stretch;
+}
+
+.servant-table-wrap {
+  overflow-x: auto;
+}
+
+.servant-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.servant-table th,
+.servant-table td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--border-soft);
+  white-space: nowrap;
+}
+
+.servant-table thead th {
+  background: var(--bg-ivory);
+  color: var(--navy-dark);
+  font-weight: 700;
+}
+
+.servant-table tbody th {
+  background: #FAFAF9;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.servant-note-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.86rem;
+  color: var(--text-body);
+}
+
+.servant-note-row strong {
+  color: var(--navy-dark);
+  margin-right: 4px;
+}
+
+.plan-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.plan-month-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-ivory);
+  border: 1px solid var(--border-soft);
+}
+
+.plan-month-title {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  color: var(--navy-dark);
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--gold-border);
+}
+
+.plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+}
+
+.plan-list li {
+  display: flex;
+  gap: 10px;
+  color: var(--text-body);
+  line-height: 1.45;
+}
+
+.plan-day {
+  min-width: 44px;
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .home-lower-grid,
+  .plan-two-col {
+    grid-template-columns: 1fr;
+  }
+  .bible-week-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* ==========================================================================
    상단 화이트 헤더
    ========================================================================== */
