@@ -147,9 +147,9 @@
               <span aria-hidden="true">▶</span>
               <span>주일 설교 보기</span>
             </a>
-            <a href="https://www.youtube.com/@%ED%8F%89%EB%A7%A4%EB%AC%B5" target="_blank" rel="noopener noreferrer" class="v3-btn-outline">
-              <img src="images/pmm-logo.png" alt="평매묵 로고" />
-              <span>평매묵 바로가기 ↗</span>
+            <a href="#bible" data-view-link="bible" class="v3-btn-outline">
+              <span aria-hidden="true">📖</span>
+              <span>단 1시간, 성경 통달하기</span>
             </a>
           </div>
         </div>
@@ -159,38 +159,18 @@
       <section class="section section-ivory home-summary-section v3-summary-section">
         <div class="container">
           <div class="home-summary-grid">
-            <!-- 왼쪽: 최신 주일 설교 + 성경 통달하기 고정 배너 -->
-            <div class="v3-left-stack">
-              <div class="summary-panel summary-panel-sermon">
-                <div class="summary-panel-head">
-                  <div>
-                    <span class="tag tag-gold" style="margin-bottom: 6px;">LATEST SUNDAY SERMON</span>
-                    <h2 class="summary-title summary-title-lg">최신 주일 설교</h2>
-                  </div>
-                  <a href="#sermon" data-view-link="sermon" class="btn btn-soft btn-sm">설교 전체 →</a>
+            <!-- 왼쪽: 최신 주일 설교 -->
+            <div class="summary-panel summary-panel-sermon">
+              <div class="summary-panel-head">
+                <div>
+                  <span class="tag tag-gold" style="margin-bottom: 6px;">LATEST SUNDAY SERMON</span>
+                  <h2 class="summary-title summary-title-lg">최신 주일 설교</h2>
                 </div>
-                <div id="home-sermon-card">
-                  <p class="loading-text">최신 설교를 불러오는 중입니다...</p>
-                </div>
+                <a href="#sermon" data-view-link="sermon" class="btn btn-soft btn-sm">설교 전체 →</a>
               </div>
-
-              <a href="#bible" data-view-link="bible" class="bible-mastery-banner">
-                <div class="bm-banner-left">
-                  <span class="bm-emblem" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                      <path d="M12 7v5M9.5 9.5h5"/>
-                    </svg>
-                  </span>
-                  <div>
-                    <span class="bm-badge">신년 특별 말씀 시리즈</span>
-                    <h3 class="bm-title">단 1시간, 성경 통달하기 (9일 완성)</h3>
-                    <p class="bm-desc">1월 첫째 주 월요일 시작 · 월~금 주 5회 연재</p>
-                  </div>
-                </div>
-                <span class="bm-arrow-pill">시리즈 보기 →</span>
-              </a>
+              <div id="home-sermon-card">
+                <p class="loading-text">최신 설교를 불러오는 중입니다...</p>
+              </div>
             </div>
 
             <!-- 오른쪽: 최근 교회 소식 + 1월 중보기도제목 + 성경일독 주간 계획 -->
