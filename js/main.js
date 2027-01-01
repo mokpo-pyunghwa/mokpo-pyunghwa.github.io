@@ -633,7 +633,7 @@
           ${sermon.excerpt ? `<p class="home-sermon-excerpt">${escapeHtml(sermon.excerpt)}</p>` : ''}
           <div class="btn-row">
             <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">유튜브에서 설교 듣기 ↗</a>
-            <a href="#bible" data-view-link="bible" class="btn btn-soft">성경통달하기 (9강)</a>
+            <a href="https://www.youtube.com/@%ED%8F%89%EB%A7%A4%EB%AC%B5" target="_blank" rel="noopener noreferrer" class="btn btn-soft">평매묵 바로가기 ↗</a>
           </div>
         `;
         const homePlayBtn = homeSermonCardEl.querySelector('.sermon-thumb-btn');
