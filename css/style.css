@@ -2945,6 +2945,78 @@ button {
   flex-shrink: 0;
 }
 
+/* 교회소개 통합 페이지 빠른 이동 바 & 예배 안내 구분선 */
+.about-jump-bar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 900;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+
+.about-jump-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-jump-list a {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--bg-ivory);
+  border: 1px solid var(--border);
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.about-jump-list a:hover {
+  background: var(--navy);
+  color: #FFFFFF;
+  border-color: var(--navy);
+}
+
+#about-vision,
+#about-greeting,
+#about-missions,
+#about-worship,
+#about-location {
+  scroll-margin-top: calc(var(--header-height) + 74px);
+}
+
+.about-worship-wrap {
+  margin-top: 56px;
+  padding-top: 52px;
+  border-top: 1px solid var(--border);
+}
+
+.about-worship-head {
+  margin-bottom: 24px;
+}
+
+.about-worship-head .section-kicker {
+  margin-bottom: 6px;
+}
+
+.about-worship-head .sub-title {
+  margin: 0 0 6px;
+}
+
+.about-worship-head p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
 .v3-summary-section {
   padding-top: 48px;
 }
@@ -3130,6 +3202,78 @@ button {
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
+}
+
+/* 교회소개 통합 페이지 빠른 이동 바 & 예배 안내 구분선 */
+.about-jump-bar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 900;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+
+.about-jump-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-jump-list a {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--bg-ivory);
+  border: 1px solid var(--border);
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.about-jump-list a:hover {
+  background: var(--navy);
+  color: #FFFFFF;
+  border-color: var(--navy);
+}
+
+#about-vision,
+#about-greeting,
+#about-missions,
+#about-worship,
+#about-location {
+  scroll-margin-top: calc(var(--header-height) + 74px);
+}
+
+.about-worship-wrap {
+  margin-top: 56px;
+  padding-top: 52px;
+  border-top: 1px solid var(--border);
+}
+
+.about-worship-head {
+  margin-bottom: 24px;
+}
+
+.about-worship-head .section-kicker {
+  margin-bottom: 6px;
+}
+
+.about-worship-head .sub-title {
+  margin: 0 0 6px;
+}
+
+.about-worship-head p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.94rem;
 }
 
 .v3-summary-section {

@@ -432,16 +432,29 @@
     <div class="page-view" id="view-about" data-view="about" hidden>
       <div class="page-banner">
         <div class="container">
-          <p class="section-kicker">ABOUT &amp; 2027 VISION</p>
-          <h1 class="page-banner-title">교회 소개 및 2027년 비전</h1>
-          <p class="page-banner-desc">1977년 10월 7일 창립된 기독교대한성결교회 목포평화교회는 기쁨·나눔·회복이 있는 믿음의 공동체입니다.</p>
+          <p class="section-kicker">ABOUT &amp; WORSHIP</p>
+          <h1 class="page-banner-title">교회소개</h1>
+          <p class="page-banner-desc">기쁨·나눔·회복이 있는 목포평화교회의 비전, 인사말, 예배 시간 및 오시는 길을 한눈에 안내합니다.</p>
         </div>
       </div>
+
+      <!-- 한 장 안에서 원하는 위치로 바로 이동하는 퀵 칩 바 -->
+      <nav class="about-jump-bar" aria-label="교회소개 빠른 이동">
+        <div class="container">
+          <ul class="about-jump-list">
+            <li><a href="#about-vision" data-scroll-target="about-vision">비전 · 표어</a></li>
+            <li><a href="#about-greeting" data-scroll-target="about-greeting">담임목사 인사말</a></li>
+            <li><a href="#about-missions" data-scroll-target="about-missions">후원 선교지</a></li>
+            <li><a href="#about-worship" data-scroll-target="about-worship">예배 안내</a></li>
+            <li><a href="#about-location" data-scroll-target="about-location">오시는 길 · 연락처</a></li>
+          </ul>
+        </div>
+      </nav>
 
       <section class="section section-white">
         <div class="container">
           <!-- 교회 비전 (한 줄 비전 + 4대 핵심 가치: 기쁨·회복·나눔·말씀) -->
-          <div class="church-vision-hero">
+          <div class="church-vision-hero" id="about-vision">
             <p class="section-kicker">CHURCH VISION</p>
             <h2 class="church-vision-slogan">
               “예배의 기쁨으로 회복되고,<br />
@@ -506,7 +519,7 @@
             </div>
           </div>
 
-          <div class="greeting-card">
+          <div class="greeting-card" id="about-greeting">
             <div class="greeting-content">
               <p class="section-kicker">PASTOR’S GREETING</p>
               <h2 class="greeting-quote">“기대하고 예배드리면, 하나님은 기대 이상으로 부어주십니다.”</h2>
@@ -529,7 +542,7 @@
             </div>
           </div>
 
-          <div class="mission-section">
+          <div class="mission-section" id="about-missions">
             <div class="sub-header-row">
               <div>
                 <p class="section-kicker">MISSIONS</p>
@@ -555,6 +568,114 @@
                 <h3 class="mission-title">일본 선교</h3>
                 <p class="mission-desc">일본 현지의 복음 전파와 지역 교회 세움을 위해 기도와 사랑으로 동참하고 있습니다.</p>
               </article>
+            </div>
+          </div>
+
+          <!-- 예배 및 기도회 안내 (교회소개 페이지 통합) -->
+          <div class="about-worship-wrap" id="about-worship">
+            <div class="about-worship-head">
+              <p class="section-kicker">WORSHIP SCHEDULE</p>
+              <h2 class="sub-title">예배 및 기도회 안내</h2>
+              <p>처음 오시는 분도 편안하게 예배드리실 수 있도록 따뜻하게 맞이합니다.</p>
+            </div>
+
+            <div class="worship-card">
+              <div class="worship-banner" style="background-image: url('images/worship-bg.png');" role="img" aria-label="따뜻한 햇살이 비추는 평화로운 초록 들판 풍경">
+                <div class="worship-banner-overlay">
+                  <p class="worship-banner-kicker">WORSHIP SCHEDULE</p>
+                  <h2 class="worship-banner-title">예배 및 기도회 시간 안내</h2>
+                </div>
+              </div>
+
+              <div class="worship-table-wrap">
+                <table class="worship-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">예배 및 모임</th>
+                      <th scope="col">시간</th>
+                      <th scope="col">장소</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="is-main-worship">
+                      <td data-label="예배"><strong>주일예배</strong></td>
+                      <td data-label="시간"><strong>주일 오전 11:00</strong></td>
+                      <td data-label="장소">본당</td>
+                    </tr>
+                    <tr>
+                      <td data-label="예배"><strong>주일찬양예배 (찬양기도회)</strong></td>
+                      <td data-label="시간">주일 오후 2:20</td>
+                      <td data-label="장소">본당</td>
+                    </tr>
+                    <tr>
+                      <td data-label="예배"><strong>유초등부 / 중·고·청년부</strong></td>
+                      <td data-label="시간">주일 오전 11:00</td>
+                      <td data-label="장소">본당</td>
+                    </tr>
+                    <tr>
+                      <td data-label="예배"><strong>수요기도회 (기도합주회)</strong></td>
+                      <td data-label="시간">수요일 오후 7:30</td>
+                      <td data-label="장소">본당</td>
+                    </tr>
+                    <tr>
+                      <td data-label="예배"><strong>주중기도회</strong></td>
+                      <td data-label="시간">월~금 새벽 6:00 ~ 밤 10:00</td>
+                      <td data-label="장소">본당 및 가정</td>
+                    </tr>
+                    <tr>
+                      <td data-label="예배"><strong>특별새벽기도회</strong></td>
+                      <td data-label="시간">연중 2회 (신년 등)</td>
+                      <td data-label="장소">본당</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 오시는 길 & 전화 문의 (교회소개 페이지 통합) -->
+          <div class="location-grid" id="about-location" style="margin-top: 28px;">
+            <div class="location-card">
+              <p class="section-kicker">LOCATION</p>
+              <h2 class="location-title">오시는 길</h2>
+              <p class="address-main">전남 목포시 용당로 17 (산정동) 58744</p>
+              <p class="address-sub">기독교대한성결교회 목포평화교회</p>
+
+              <div class="map-actions">
+                <a href="https://map.naver.com/p/search/%EC%A0%84%EB%82%A8%20%EB%AA%A9%ED%8F%AC%EC%8B%9C%20%EC%9A%A9%EB%8B%B9%EB%A1%9C%2017" target="_blank" rel="noopener noreferrer" class="btn btn-naver">
+                  네이버 지도 ↗
+                </a>
+                <a href="https://map.kakao.com/link/search/%EC%A0%84%EB%82%A8%20%EB%AA%A9%ED%8F%AC%EC%8B%9C%20%EC%9A%A9%EB%8B%B9%EB%A1%9C%2017" target="_blank" rel="noopener noreferrer" class="btn btn-kakao">
+                  카카오맵 ↗
+                </a>
+                <button type="button" class="btn btn-soft" data-copy-address="true">
+                  주소 복사
+                </button>
+              </div>
+            </div>
+
+            <div class="location-card">
+              <p class="section-kicker">CONTACT</p>
+              <h2 class="location-title">전화 문의</h2>
+              <p class="address-sub">스마트폰에서 번호를 누르시면 바로 전화로 연결됩니다.</p>
+
+              <div class="phone-stack">
+                <a href="tel:061-244-9128" class="phone-row">
+                  <div>
+                    <span class="phone-label">교회 전화</span>
+                    <strong class="phone-num">061-244-9128</strong>
+                  </div>
+                  <span class="phone-cta">전화 걸기 →</span>
+                </a>
+
+                <a href="tel:010-5910-0191" class="phone-row">
+                  <div>
+                    <span class="phone-label">목양실 · 안내</span>
+                    <strong class="phone-num">010-5910-0191</strong>
+                  </div>
+                  <span class="phone-cta">전화 걸기 →</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
