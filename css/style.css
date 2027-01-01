@@ -2931,6 +2931,20 @@ button {
   object-fit: cover;
 }
 
+.btn-pmm-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-pmm-inline-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 .v3-summary-section {
   padding-top: 48px;
 }
@@ -3104,7 +3118,21 @@ button {
     align-items: stretch;
   }
 
-  .v3-summary-section {
+  .btn-pmm-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-pmm-inline-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.v3-summary-section {
     padding-top: 32px;
   }
 }
