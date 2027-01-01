@@ -551,25 +551,38 @@
   }
 
   function initAddressCopy() {
-    if (!copyAddressBtn) return;
+    const btns = document.querySelectorAll('#copy-address-btn, [data-copy-address="true"]');
     const address = '전남 목포시 용당로 17 (산정동) 58744';
 
-    copyAddressBtn.addEventListener('click', async () => {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(address);
-        } else {
-          const temp = document.createElement('textarea');
-          temp.value = address;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand('copy');
-          document.body.removeChild(temp);
+    btns.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(address);
+          } else {
+            const temp = document.createElement('textarea');
+            temp.value = address;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+          }
+          showToast('교회 주소가 복사되었습니다.');
+        } catch (err) {
+          showToast('주소: ' + address);
         }
-        showToast('교회 주소가 복사되었습니다.');
-      } catch (err) {
-        showToast('주소: ' + address);
-      }
+      });
+    });
+
+    document.querySelectorAll('.about-jump-list a[data-scroll-target]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const id = link.getAttribute('data-scroll-target');
+        const target = id ? document.getElementById(id) : null;
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
     });
   }
 
