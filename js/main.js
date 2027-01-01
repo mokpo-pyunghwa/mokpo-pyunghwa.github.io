@@ -123,7 +123,7 @@
   let activeGalleryYear = '2026';
   let newsPage = 1;
   let bulletinPage = 1;
-  const GALLERY_YEARS = ['2026', '2025', '2024', '2023', '2019'];
+  const GALLERY_YEARS = ['2026', '2025', '2024', '2023', '2022', '2019', '2018', '2017', '2016', '2015', '2014', '2013'];
   const NEWS_PER_PAGE = 5;
   const BULLETINS_PER_PAGE = 6;
 
