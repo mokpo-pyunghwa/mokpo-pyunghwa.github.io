@@ -888,19 +888,11 @@
       });
     });
 
-    // 하단 연도별 장 이동 버튼
+    // 하단 연도별 장 이동 버튼 (중복 없이 연도 단추만 표시)
     if (galleryPaginationEl) {
-      const curIdx = GALLERY_YEARS.indexOf(activeGalleryYear);
-      const prevYear = curIdx > 0 ? GALLERY_YEARS[curIdx - 1] : null;
-      const nextYear = curIdx >= 0 && curIdx < GALLERY_YEARS.length - 1 ? GALLERY_YEARS[curIdx + 1] : null;
-
-      let navHtml = `<button type="button" class="page-btn" data-jump-year="${prevYear || ''}" ${prevYear ? '' : 'disabled'}>◀ ${prevYear ? prevYear + '년' : '최신'}</button>`;
-      navHtml += GALLERY_YEARS.map((yr) => `
+      galleryPaginationEl.innerHTML = GALLERY_YEARS.map((yr) => `
         <button type="button" class="page-btn ${yr === activeGalleryYear ? 'is-active' : ''}" data-jump-year="${yr}">${yr}년</button>
       `).join('');
-      navHtml += `<button type="button" class="page-btn" data-jump-year="${nextYear || ''}" ${nextYear ? '' : 'disabled'}>${nextYear ? nextYear + '년' : '처음'} ▶</button>`;
-
-      galleryPaginationEl.innerHTML = navHtml;
       galleryPaginationEl.querySelectorAll('.page-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const targetYr = btn.getAttribute('data-jump-year');
