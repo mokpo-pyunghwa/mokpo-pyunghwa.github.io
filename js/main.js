@@ -1216,12 +1216,13 @@
     }
   }
 
-  // 총 방문자 수 카운터 (세션당 1회 집계, 새로고침 중복 방지)
+  // 총 방문자 수 카운터 (세션당 1회 집계, 새로고침 중복 방지 · 기존 방문 +200 반영)
   function initVisitorCounter() {
     const pillEl = document.getElementById('visitor-counter');
     const countEl = document.getElementById('total-visits-count');
     if (!pillEl || !countEl) return;
 
+    const BASE_VISIT_OFFSET = 200;
     const alreadyCounted = sessionStorage.getItem('mph_visit_counted') === '1';
     const endpoint = alreadyCounted
       ? 'https://abacus.jasoncameron.dev/get/mokpo-pyunghwa/visits'
@@ -1231,10 +1232,11 @@
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && typeof data.value === 'number') {
-          countEl.textContent = data.value.toLocaleString('ko-KR');
+          const total = BASE_VISIT_OFFSET + data.value;
+          countEl.textContent = total.toLocaleString('ko-KR');
           pillEl.hidden = false;
           sessionStorage.setItem('mph_visit_counted', '1');
-          localStorage.setItem('mph_last_total_visits', String(data.value));
+          localStorage.setItem('mph_last_total_visits', String(total));
         }
       })
       .catch(() => {
