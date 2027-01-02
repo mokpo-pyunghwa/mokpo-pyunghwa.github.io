@@ -3131,6 +3131,31 @@ button {
   gap: 12px;
 }
 
+.footer-right-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.visitor-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #CBD5E1;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.visitor-pill strong {
+  color: #FDE68A;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .footer-app-btn {
   display: inline-flex;
   align-items: center;

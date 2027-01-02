@@ -1216,6 +1216,36 @@
     }
   }
 
+  // 총 방문자 수 카운터 (세션당 1회 집계, 새로고침 중복 방지)
+  function initVisitorCounter() {
+    const pillEl = document.getElementById('visitor-counter');
+    const countEl = document.getElementById('total-visits-count');
+    if (!pillEl || !countEl) return;
+
+    const alreadyCounted = sessionStorage.getItem('mph_visit_counted') === '1';
+    const endpoint = alreadyCounted
+      ? 'https://abacus.jasoncameron.dev/get/mokpo-pyunghwa/visits'
+      : 'https://abacus.jasoncameron.dev/hit/mokpo-pyunghwa/visits';
+
+    fetch(endpoint)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.value === 'number') {
+          countEl.textContent = data.value.toLocaleString('ko-KR');
+          pillEl.hidden = false;
+          sessionStorage.setItem('mph_visit_counted', '1');
+          localStorage.setItem('mph_last_total_visits', String(data.value));
+        }
+      })
+      .catch(() => {
+        const cached = Number(localStorage.getItem('mph_last_total_visits'));
+        if (cached > 0) {
+          countEl.textContent = cached.toLocaleString('ko-KR');
+          pillEl.hidden = false;
+        }
+      });
+  }
+
   async function init() {
     initAppSplash();
     initHeaderScroll();
@@ -1228,6 +1258,7 @@
     initGalleryYearFilters();
     initAddressCopy();
     initPwaInstall();
+    initVisitorCounter();
 
     const [newsData, bulletinData, videoData, galleryData, bibleData, siteData, homeBulletinData] = await Promise.all([
       loadJson('data/news.json', FALLBACK_NEWS),
