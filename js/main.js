@@ -727,35 +727,6 @@
       }
     }
 
-    function renderVideoCardGrid(container, items, defaultLabel) {
-      if (!container) return;
-      container.innerHTML = items
-        .map((item) => {
-          const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`;
-          const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
-          return `
-            <article class="meditation-card">
-              <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="meditation-thumb-link" aria-label="${escapeHtml(item.title)} 유튜브에서 보기">
-                <img src="${thumbUrl}" alt="${escapeHtml(item.title)} 영상 썸네일" loading="lazy" />
-                <span class="meditation-play-badge" aria-hidden="true">▶</span>
-              </a>
-              <div class="meditation-card-body">
-                <div class="meditation-top">
-                  <span class="tag tag-soft">${escapeHtml(item.label || defaultLabel)}</span>
-                  <span class="scripture-text">${escapeHtml(formatDate(item.date))}</span>
-                </div>
-                <h4 class="meditation-title">${escapeHtml(item.title)}</h4>
-                <p class="meditation-desc">${escapeHtml(item.summary)}</p>
-                <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="card-link">
-                  이 영상 바로 보기 ↗
-                </a>
-              </div>
-            </article>
-          `;
-        })
-        .join('');
-    }
-
     if (recentSermonsGridEl && Array.isArray(data.recentSermons) && data.recentSermons.length) {
       allSermons = data.recentSermons;
       renderSermonPage();
@@ -765,6 +736,35 @@
       const items = Array.isArray(data.meditations) ? data.meditations : FALLBACK_VIDEOS.meditations;
       renderVideoCardGrid(meditationGridEl, items, '5분 묵상');
     }
+  }
+
+  function renderVideoCardGrid(container, items, defaultLabel) {
+    if (!container) return;
+    container.innerHTML = items
+      .map((item) => {
+        const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`;
+        const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
+        return `
+          <article class="meditation-card">
+            <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="meditation-thumb-link" aria-label="${escapeHtml(item.title)} 유튜브에서 보기">
+              <img src="${thumbUrl}" alt="${escapeHtml(item.title)} 영상 썸네일" loading="lazy" />
+              <span class="meditation-play-badge" aria-hidden="true">▶</span>
+            </a>
+            <div class="meditation-card-body">
+              <div class="meditation-top">
+                <span class="tag tag-soft">${escapeHtml(item.label || defaultLabel)}</span>
+                <span class="scripture-text">${escapeHtml(formatDate(item.date))}</span>
+              </div>
+              <h4 class="meditation-title">${escapeHtml(item.title)}</h4>
+              <p class="meditation-desc">${escapeHtml(item.summary)}</p>
+              <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="card-link">
+                이 영상 바로 보기 ↗
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
   }
 
   function renderSermonPage() {
