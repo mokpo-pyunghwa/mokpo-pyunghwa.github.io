@@ -116,6 +116,63 @@
     ]
   };
 
+  const FALLBACK_HOME_BULLETIN = {
+    basisDate: '2027년 1월 3일 주보 기준',
+    prayerTitle: '1월 중보기도제목',
+    prayers: [
+      '교회 설립 50주년 희년의 해를 감사로 열며, 지난 반세기의 은혜를 기억하고 새 역사를 꿈꾸게 하소서.',
+      "'성령 충만, 은혜 충만'의 표어처럼, 우리의 말과 행동에서 예수님의 사랑이 흘러나오게 하소서.",
+      '추운 겨울, 어르신들과 연약한 성도들의 건강을 지켜주시고 아픈 곳마다 치유해 주소서.',
+      '어려운 경제 속에서도 성도들의 일터와 가정을 붙들어 주시고, 염려 대신 평안을 주소서.',
+      '우리 교회가 서로의 아픔을 먼저 살피고 보듬어, 지역 이웃들에게 좋은 소문이 나게 하소서.'
+    ],
+    biblePlanLabel: '1월 1주',
+    biblePlan: [
+      { day: '월', range: '창 12-14', type: '' },
+      { day: '화', range: '창 15-17', type: '' },
+      { day: '수', range: '창 18-20', type: '' },
+      { day: '목', range: '창 21-23', type: '' },
+      { day: '금', range: '창 24-28', type: '' },
+      { day: '토', range: '창 29-31', type: 'sat' },
+      { day: '일', range: '창 32-34', type: 'sun' }
+    ],
+    servantsTitle: '1월 예배 섬김 위원',
+    servants: {
+      weeks: ['1주', '2주', '3주', '4주', '5주'],
+      rows: [
+        { role: '주일예배', names: ['문태인', '나재철', '문태인', '나재철', '문태인'] },
+        { role: '찬양예배', names: ['김진숙', '김향임', '박경숙', '배금란', '백애순'] },
+        { role: '수요기도회', names: ['문태인', '박경숙', '배금란', '백애순', '최미숙'] }
+      ],
+      offeringOfficer: '김향임',
+      usher: '장덕순, 노신애',
+      cleaning: '토요일 (여전도회 2조)'
+    },
+    scheduleTitle: '월별 행사 계획 (1·2월)',
+    months: [
+      {
+        label: '2027년 1월',
+        items: [
+          { day: '3일', text: '성경 일독 시상 · 사무총회(오후 2:30)' },
+          { day: '4-8일', text: '신년특별새벽기도회' },
+          { day: '11-15일', text: '목회설교 기획주간' },
+          { day: '31일', text: '셀예배' }
+        ]
+      },
+      {
+        label: '2027년 2월',
+        items: [
+          { day: '4일', text: '지방회 신년하례예배' },
+          { day: '6-9일', text: '설 명절' },
+          { day: '14일', text: '성찬식' },
+          { day: '16일', text: '지방회' },
+          { day: '21일', text: '월례회' },
+          { day: '28일', text: '셀예배' }
+        ]
+      }
+    ]
+  };
+
   let allNews = [];
   let allBulletins = [];
   let allPhotos = [];
@@ -1179,17 +1236,17 @@
       loadJson('data/gallery.json', null),
       loadJson('data/bible_mastery.json', null),
       loadJson('data/site.json', null),
-      loadJson('data/home_bulletin.json', null)
+      loadJson('data/home_bulletin.json', FALLBACK_HOME_BULLETIN)
     ]);
 
     allNews = Array.isArray(newsData) ? newsData : FALLBACK_NEWS;
-    renderSiteConfig(siteData);
-    renderNews();
-    renderBulletins(Array.isArray(bulletinData) ? bulletinData : FALLBACK_BULLETINS);
-    renderVideos(videoData);
-    renderGallery(galleryData);
-    renderBibleMastery(bibleData);
-    renderHomeBulletinInfo(homeBulletinData);
+    try { renderSiteConfig(siteData); } catch (e) { console.warn(e); }
+    try { renderNews(); } catch (e) { console.warn(e); }
+    try { renderBulletins(Array.isArray(bulletinData) ? bulletinData : FALLBACK_BULLETINS); } catch (e) { console.warn(e); }
+    try { renderVideos(videoData); } catch (e) { console.warn(e); }
+    try { renderGallery(galleryData); } catch (e) { console.warn(e); }
+    try { renderBibleMastery(bibleData); } catch (e) { console.warn(e); }
+    try { renderHomeBulletinInfo(homeBulletinData || FALLBACK_HOME_BULLETIN); } catch (e) { console.warn(e); }
   }
 
   document.addEventListener('DOMContentLoaded', init);
